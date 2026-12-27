@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="นายศุภเดช นิยมทอง">
+<meta name="description" content="ประเมินความคุ้มทุนโซลาร์เซลล์บนหลังคา บ้าน อาคาร โรงงาน ตอบ 3 ข้อ รู้ขนาดที่เหมาะ เงินลงทุน และปีคืนทุน">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd21f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f08a2c'/%3E%3C/svg%3E">
+<title>โซลาร์คุ้มไหม</title>
+<meta name="claude:search" content="เครื่องมือประเมินความคุ้มทุนติดตั้งโซลาร์เซลล์บนหลังคา สำหรับบ้าน อาคาร และโรงงานในไทย กรอกค่าไฟกับจังหวัดแล้วได้คำตอบว่าคุ้มหรือไม่ ขนาดที่เหมาะ เงินลงทุน ระยะคืนทุน เทียบซื้อเอง กู้ และ PPA ตรวจใบเสนอราคา และข้อความสรุปเสนอผู้บริหาร หน้าสีเหลืองมีภาพหลังคาติดแผง Solar rooftop payback calculator Thailand. มีวิดีโอการ์ตูนสอนใช้ในหน้า">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#15140f);--ink:light-dark(#17150f,#f4f0e2);--mute:light-dark(#5b5646,#b9b29c);--line:light-dark(#d9d3bd,#3d3a2e);
+--sun:light-dark(#ffd21f,#4d3c00);--pale:light-dark(#fff7d6,#201e15);--field:light-dark(#fff,#26241b);
+--blue:light-dark(#0f4c9c,#123a70);--act:light-dark(#0f4c9c,#8fc0ff);--acton:light-dark(#fff,#0b1a2e);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);
+--ok:light-dark(#1b7a43,#6fd39a);--warn:light-dark(#8a5200,#f0b95a);--bad:light-dark(#b42318,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Sarabun,"Noto Sans Thai",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anuphan,"Noto Sans Thai",sans-serif;font-weight:700;line-height:1.3;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(25px,3.4vw,34px)}h3{font-size:20px}
+p{margin:0;max-width:68ch}a{color:var(--act)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(16px,calc((100% - 1200px)/2))}
+.sun{background:var(--sun)}.pale{background:var(--pale)}
+.grid{display:grid;gap:24px clamp(20px,4vw,48px)}
+.stackv{display:grid;gap:14px;align-content:start}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.half{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scroll{overflow-x:auto}
+/* ตัวควบคุม */
+label,.lab{font-weight:600;display:block}
+.hint{font-size:15px;color:var(--mute);font-weight:400}
+.sun .hint{color:var(--ink)}
+input:not([type=checkbox]),select{font:inherit;font-size:17px;color:var(--ink);background:var(--field);border:1.5px solid light-dark(#7d765d,#8b846c);border-radius:8px;min-height:48px;padding:6px 12px;width:100%;margin-top:4px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--act);flex:none;margin:3px 0 0}
+.check{display:flex;gap:10px;font-weight:400;min-height:44px;align-items:flex-start}
+button{font:600 17px/1.3 Sarabun,sans-serif;min-height:48px;border-radius:8px;border:1.5px solid currentColor;background:var(--field);color:var(--ink);padding:8px 16px;cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.types button{padding:10px 6px}
+[aria-pressed=true]{background:light-dark(#17150f,#ffe27a);color:light-dark(#fff,#17150f);border-color:transparent}
+.solid{background:var(--act);color:var(--acton);border-color:transparent}
+.f2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.months{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+details{border-top:1.5px solid var(--line);padding-block:4px}details:last-of-type{border-bottom:1.5px solid var(--line)}
+summary{font-weight:600;min-height:48px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}summary::before{content:"+";font:700 24px/1 Anuphan;width:18px}details[open]>summary::before{content:"–"}
+details>div{padding:4px 0 18px}
+/* คำตอบ */
+#scene{display:block;width:100%;height:auto}
+.verdict{display:flex;gap:12px;align-items:flex-start}
+.verdict svg{width:40px;height:40px;flex:none;margin-top:2px}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin:0}
+.kpi div{border-top:2px solid var(--ink);padding-top:6px}
+.kpi dt{font-size:15px}.kpi dd{margin:0}.kpi b{font:700 clamp(22px,3vw,30px)/1.3 Anuphan,sans-serif;display:block}
+.kpi span{font-size:15px}
+svg text{font-family:Sarabun,sans-serif;font-size:14px;fill:var(--mute)}svg .t{fill:var(--ink);font-weight:600}
+.chart{position:relative}.chart svg{display:block;width:100%;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.45;white-space:nowrap;top:0;left:0;visibility:hidden}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.rows{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr) 150px;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:4px 8px;font-weight:400;min-height:44px;color:var(--ink);width:100%}
+.row[aria-pressed=true]{background:var(--pale);color:var(--ink);font-weight:700}
+.row .bar{height:16px;border-radius:0 4px 4px 0;background:var(--s1);min-width:2px}.row .neg{background:var(--s2)}
+.row span:last-child{text-align:right;font-size:15px}
+@media(max-width:480px){.row{grid-template-columns:70px minmax(0,1fr) 122px;padding-inline:2px}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+td.n,th.n{text-align:right}@media(min-width:900px){#src td:nth-child(3){white-space:nowrap;padding-right:24px}td.n+td:last-child:not(.n){padding-left:20px}}
+.quote{border:1.5px solid var(--line);border-radius:10px;padding:16px;background:var(--bg);display:grid;gap:12px;align-content:start}
+.flag{display:flex;gap:8px;align-items:flex-start;font-weight:600}.flag svg{width:22px;height:22px;flex:none;margin-top:3px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{border:1.5px solid currentColor;border-radius:8px;padding:10px 14px;max-width:none}
+.blue{background:var(--blue);color:#fff}
+.blue pre{white-space:pre-wrap;font:16px/1.65 Sarabun,sans-serif;margin:0;background:#fff;color:#17150f;border-radius:8px;padding:clamp(16px,3vw,32px);max-width:none;overflow-wrap:anywhere}
+.blue button{background:#ffd21f;color:#17150f;border-color:transparent}.blue :focus-visible{outline-color:#fff}
+ol,ul{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}.stack td:first-child{padding:0;font-weight:700}.stack td:first-child::before{content:none}}
+@media print{.noprint,details:not([open]){display:none}.band{padding-block:14px}}
+</style>
+</head>
+<body>
+<div class="band sun">
+ <div class="grid two">
+  <form class="stackv" id="basic" onsubmit="return false">
+   <h1>โซลาร์คุ้มไหม</h1>
+   <p>ตอบ 3 ข้อ แล้วดูคำตอบได้ทันที ไม่ต้องมีความรู้ด้านไฟฟ้า <a class="noprint" href="#guide">ดูวิดีโอสอนใช้</a></p>
+   <div class="types" role="group" aria-label="ประเภทสถานที่">
+    <button type="button" data-type="home">บ้าน</button><button type="button" data-type="building">อาคาร</button><button type="button" data-type="factory">โรงงาน</button>
+   </div>
+   <div><label for="bill">ใช้ไฟเดือนละเท่าไร</label>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:8px"><input id="bill" inputmode="decimal" autocomplete="off"><select id="unit" aria-label="หน่วยของค่าที่กรอก"><option value="baht">บาท</option><option value="kwh">หน่วย</option></select></div>
+    <p class="hint" id="billHint"></p></div>
+   <div><label for="prov">จังหวัด</label><select id="prov"></select></div>
+   <div><label for="profile">ใช้ไฟช่วงไหน</label><select id="profile"></select></div>
+   <p class="hint" id="sample">ตัวเลขที่เห็นตอนนี้เป็นตัวอย่าง แก้เป็นของคุณได้เลย</p>
+  </form>
+  <div class="stackv" aria-live="polite">
+   <svg id="scene" viewBox="0 0 640 250" role="img" aria-label="ภาพหลังคาที่ติดแผงโซลาร์"></svg>
+   <div class="verdict" id="verdict"></div>
+   <dl class="kpi" id="kpi"></dl>
+  </div>
+ </div>
+</div>
+
+<div class="band">
+ <div class="grid half">
+  <section class="stackv"><h2 id="cashT"></h2><p class="hint" id="cashP"></p>
+   <div class="chart"><svg id="cash" height="320" role="img" aria-label="กราฟเงินสะสม 25 ปี"></svg><div class="tip"></div></div></section>
+  <section class="stackv"><h2 id="dayT"></h2><p class="hint" id="dayP"></p>
+   <div class="chart"><svg id="day" height="290" role="img" aria-label="กราฟการใช้ไฟเทียบกับไฟจากโซลาร์รายชั่วโมง"></svg><div class="tip"></div></div>
+   <div class="key"><span><i style="background:var(--s1)"></i>ไฟที่คุณใช้</span><span><i style="background:var(--s2)"></i>ไฟที่โซลาร์ผลิต</span><span><i style="background:var(--s2);opacity:.35;height:12px"></i>ส่วนที่ประหยัดได้</span></div></section>
+ </div>
+</div>
+
+<div class="band pale">
+ <div class="grid half">
+  <section class="stackv"><h2>เลือกขนาดเองได้</h2><p class="hint">แท่งคือกำไรสุทธิ 25 ปีในกรณีระมัดระวัง คิดเป็นมูลค่าเงินวันนี้ (NPV) แตะเพื่อเปลี่ยนขนาด</p><div class="rows" id="sizes"></div></section>
+  <section class="stackv"><h2>ถ้าสถานการณ์แย่กว่าที่คิด</h2><p class="hint">ระยะคืนทุนในกรณีกลาง เมื่อเปลี่ยนทีละเรื่อง</p>
+   <div class="scroll"><table><tbody id="sens"></tbody></table></div></section>
+ </div>
+</div>
+
+<div class="band">
+ <form class="stackv" id="adv" onsubmit="return false">
+  <h2>เพิ่มข้อมูล ผลจะแม่นขึ้น</h2><p id="level"></p>
+  <details id="dUse"><summary>การใช้ไฟและมิเตอร์</summary><div class="stackv">
+   <div class="f2"><div><label for="cls">ประเภทมิเตอร์ (ดูจากบิล)</label><select id="cls"></select></div>
+   <div id="wEra"><label for="era">บิลที่กรอกเป็นของเดือน</label><select id="era"><option value="old">ก่อนมกราคม 2570</option><option value="new">มกราคม 2570 เป็นต้นไป</option></select></div>
+   <div id="wOn"><label for="onk">หน่วย On Peak ต่อเดือน</label><input id="onk" inputmode="decimal" placeholder="ไม่บังคับ"></div>
+   <div id="wOff"><label for="offk">หน่วย Off Peak ต่อเดือน</label><input id="offk" inputmode="decimal" placeholder="ไม่บังคับ"></div>
+   <div><label for="ft">ค่า Ft (บาทต่อหน่วย)</label><input id="ft" inputmode="decimal"></div></div>
+   <div><span class="lab">หน่วยไฟ 12 เดือนย้อนหลัง</span><p class="hint">กรอกครบทุกเดือนจึงจะนำไปใช้ และจะใช้แทนค่าไฟเดือนเดียวด้านบน</p><div class="months" id="months"></div></div></div></details>
+  <details id="dRoof"><summary>หลังคา</summary><div class="f2">
+   <div><label for="roof">พื้นที่หลังคาที่ใช้ได้ (ตร.ม.)</label><input id="roof" inputmode="decimal" placeholder="เว้นว่างได้"></div>
+   <div><label for="aspect">หลังคาหันทางไหน</label><select id="aspect"><option value="M">ไม่แน่ใจ หรือหลายทิศ</option><option value="S">ใต้</option><option value="E">ตะวันออก</option><option value="W">ตะวันตก</option><option value="N">เหนือ</option></select></div>
+   <div><label for="shade">เงาบังแผง</label><select id="shade"><option value="0">ไม่มี</option><option value="0.05">เล็กน้อย (หัก 5%)</option><option value="0.15">บางช่วงของวัน (หัก 15%)</option><option value="0.3">มาก (หัก 30%)</option></select></div>
+   <div><label for="age">อายุอาคาร</label><select id="age"><option value="0">ไม่เกิน 15 ปี</option><option value="1">16 ถึง 30 ปี</option><option value="2">มากกว่า 30 ปี</option></select></div>
+   <div><label for="extra">ค่าซ่อมหรือเสริมหลังคา (บาท)</label><input id="extra" inputmode="decimal" placeholder="0"></div></div></details>
+  <details id="dMoney"><summary>ราคา ภาษี และผลตอบแทน</summary><div class="stackv"><div class="f2">
+   <div><label for="price" id="priceL"></label><input id="price" inputmode="decimal" placeholder="ใช้ราคาตลาด"></div>
+   <div><label for="disc">ผลตอบแทนขั้นต่ำที่ต้องการ (% ต่อปี)</label><input id="disc" inputmode="decimal"></div>
+   <div id="wTax"><label for="taxRate">อัตราภาษีเงินได้ของคุณ</label><select id="taxRate"><option value="0">ไม่ใช้สิทธิลดหย่อน</option><option value="0.05">5%</option><option value="0.1">10%</option><option value="0.15">15%</option><option value="0.2">20%</option><option value="0.25">25%</option><option value="0.3">30%</option><option value="0.35">35%</option></select></div></div>
+   <label class="check" id="wSell"><input type="checkbox" id="sell"><span>รวมรายได้ขายไฟส่วนเกิน 2.20 บาทต่อหน่วย นาน 10 ปี <span class="hint">เลือกเมื่อได้รับอนุมัติแล้ว เพราะโครงการมีโควตา</span></span></label>
+   <label class="check" id="wVat"><input type="checkbox" id="vatRecover"><span>กิจการขอคืนภาษีซื้อ (VAT) ได้ <span class="hint">โรงพยาบาลและสถานศึกษามักขอคืนไม่ได้</span></span></label>
+   <label class="check" id="wCit"><input type="checkbox" id="cit"><span>คิดผลหลังภาษีเงินได้นิติบุคคล 20% <span class="hint">หักค่าเสื่อมราคา 5 ปี</span></span></label></div></details>
+  <div><button type="button" id="reset">ล้างข้อมูลและเริ่มใหม่</button></div>
+ </form>
+</div>
+
+<div class="band pale"><section class="stackv">
+ <h2 id="finT"></h2><p class="hint">ทุกตัวเลขในตารางใช้กรณีระมัดระวัง</p>
+ <div class="f2" style="max-width:900px"><div><label for="rate">ดอกเบี้ยเงินกู้ (% ต่อปี)</label><input id="rate" inputmode="decimal"></div><div><label for="term">ผ่อนกี่ปี</label><input id="term" inputmode="numeric"></div><div><label for="ppaDisc">PPA ลดค่าไฟให้ (%)</label><input id="ppaDisc" inputmode="decimal"></div><div><label for="ppaTerm">สัญญา PPA (ปี)</label><input id="ppaTerm" inputmode="numeric"></div></div>
+ <table class="stack"><thead><tr><th>วิธีลงทุน</th><th class="n">เงินก้อนแรก</th><th class="n">เงินเข้ากระเป๋าปีแรก</th><th class="n">รวม 25 ปี</th><th class="n">มูลค่าวันนี้ (NPV)</th><th>เหมาะกับ</th></tr></thead><tbody id="fin"></tbody></table>
+ <p class="hint">PPA คือผู้ลงทุนติดตั้งและดูแลให้ แล้วขายไฟจากหลังคาคุณในราคาลด เมื่อครบสัญญาระบบมักโอนเป็นของคุณ ส่วนลดและเงื่อนไขขึ้นกับการเจรจา</p>
+</section></div>
+
+<div class="band"><section class="stackv">
+ <h2>ตรวจใบเสนอราคา</h2><p id="qP"></p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))" id="quotes"></div>
+ <div><button type="button" id="addQ">เพิ่มใบเสนอราคา</button></div>
+</section></div>
+
+<div class="band pale"><section class="stackv"><h2>ก่อนเซ็นสัญญา ตรวจให้ครบ</h2><ol id="todo"></ol></section></div>
+
+<div class="band blue"><section class="stackv">
+ <h2>สรุปสำหรับเสนอผู้มีอำนาจอนุมัติ</h2>
+ <div class="noprint"><button type="button" id="copy">คัดลอกข้อความ</button> <span id="copied" role="status"></span></div>
+ <pre id="memo"></pre>
+</section></div>
+
+<div class="band noprint" id="guide"><section class="stackv">
+ <h2>วิดีโอสอนใช้ 2 นาที 22 วินาที</h2>
+ <video controls playsinline preload="none" poster="video/poster.jpg" src="video/guide.mp4" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:12px;background:#1f8f62" aria-label="วิดีโอการ์ตูนสอนใช้โซลาร์คุ้มไหม มีเสียงบรรยายไทย คำบรรยายไทยและอังกฤษ"></video>
+</section></div>
+
+<div class="band"><section class="stackv">
+ <h2>ตัวเลขมาจากไหน</h2><p id="srcP"></p>
+ <table class="stack"><thead><tr><th>ข้อมูล</th><th>ค่าที่ใช้</th><th>ความน่าเชื่อถือ</th><th>แหล่งอ้างอิง</th></tr></thead><tbody id="src"></tbody></table>
+ <details><summary>ตารางเงินสด 25 ปี</summary><div class="scroll"><table id="cfT"></table></div></details>
+ <p>แอปนี้ใช้คัดกรองและเตรียมงบเบื้องต้น ก่อนลงทุนจริงต้องมีวิศวกรสำรวจหลังคาและระบบไฟฟ้า ข้อมูลที่กรอกเก็บอยู่ในเครื่องของคุณเท่านั้น ไม่ถูกส่งออกไปที่ใด</p>
+</section></div>
+<footer class="band pale"><p><b>พัฒนาโดย นายศุภเดช นิยมทอง</b><br>ลิขสิทธิ์ © 2569 นายศุภเดช นิยมทอง แต่ผู้เดียว สงวนลิขสิทธิ์ตามกฎหมาย ห้ามทำซ้ำ ดัดแปลง หรือเผยแพร่โดยไม่ได้รับอนุญาต</p><p class="hint">ลิขสิทธิ์ครอบคลุมแอปและวิดีโอ ไม่รวมข้อมูลอ้างอิงซึ่งเป็นของแหล่งที่มาแต่ละแห่ง</p></footer>
+<script src="engine.js"></script>
+<script src="solar-data.js"></script>
+<script src="app.js"></script>
+</body></html>
