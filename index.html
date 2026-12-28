@@ -7,7 +7,7 @@
 <meta name="description" content="ประเมินความคุ้มทุนโซลาร์เซลล์บนหลังคา บ้าน อาคาร โรงงาน ตอบ 3 ข้อ รู้ขนาดที่เหมาะ เงินลงทุน และปีคืนทุน">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd21f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f08a2c'/%3E%3C/svg%3E">
 <title>โซลาร์คุ้มไหม</title>
-<meta name="claude:search" content="เครื่องมือประเมินความคุ้มทุนติดตั้งโซลาร์เซลล์บนหลังคา สำหรับบ้าน อาคาร และโรงงานในไทย ถามทีละข้อ 3 ข้อด้วยภาพให้แตะ แล้วบอกว่าคุ้มไหม จ่ายเท่าไร ประหยัดเดือนละเท่าไร คืนทุนกี่ปี และไม่ควรจ่ายเกินเท่าไร มีหัวข้อเพิ่มเติมให้เปิดดู เช่น ตรวจใบเสนอราคา เทียบซื้อสด กู้ PPA และสรุปเสนอผู้บริหาร หน้าสีเหลือง มีวิดีโอการ์ตูนสอนใช้ Solar rooftop payback calculator Thailand.">
+<meta name="claude:search" content="เครื่องมือประเมินความคุ้มทุนติดตั้งโซลาร์เซลล์บนหลังคา สำหรับบ้าน อาคาร และโรงงานในไทย ถามทีละข้อ 3 ข้อด้วยภาพให้แตะ แล้วบอกว่าคุ้มไหม จ่ายเท่าไร ประหยัดเดือนละเท่าไร คืนทุนกี่ปี และไม่ควรจ่ายเกินเท่าไร มีหัวข้อเพิ่มเติมให้เปิดดู เช่น ตรวจใบเสนอราคา เทียบซื้อสด กู้ PPA และสรุปเสนอผู้บริหาร เทียบโซลาร์กับมิเตอร์ TOU ให้ 4 ทาง หน้าสีเหลือง มีวิดีโอการ์ตูนสอนใช้ Solar rooftop payback calculator Thailand.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=Sarabun:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -73,6 +73,12 @@ td.n,th.n{text-align:right}@media(min-width:900px){#src td:nth-child(3){white-sp
 ol,ul{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}
 [hidden]{display:none!important}
 @media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute)}.stack td:first-child{padding:0;font-weight:700}.stack td:first-child::before{content:none}}
+/* เทียบ TOU */
+#touRows{display:grid;gap:12px;align-content:start}.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px}.opt.on{border:2.5px solid var(--ink);background:var(--pale)}
+.opt .bar{grid-column:1/-1;height:16px;border-radius:0 4px 4px 0;background:var(--s1);min-width:2px}.opt .neg{background:var(--s2)}.opt small{grid-column:1/-1;font-size:15px}.opt .n{white-space:nowrap}
+.opt em{font:700 14px/1 Anuphan,sans-serif;background:var(--ink);color:var(--bg);border-radius:20px;padding:4px 10px;margin-left:6px;white-space:nowrap}
+#touGauge{display:grid;gap:14px}.gauge{position:relative;height:22px;background:var(--line);border-radius:4px;margin-block:4px}.gauge i{position:absolute;inset:0 auto 0 0;background:var(--s1);border-radius:4px}.gauge u{position:absolute;top:-7px;bottom:-7px;width:4px;margin-left:-2px;background:var(--ink);outline:2px solid var(--bg)}
+#tou .go{width:100%}
 /* ถามทีละข้อ */
 .q{min-height:min(88vh,760px)}.ask{max-width:860px;margin-inline:auto;display:grid;gap:18px;align-content:start}
 .lead{font-size:19px}#billHint{margin-top:10px}.kpi b{text-wrap:balance}h1:focus{outline:none}
@@ -151,6 +157,13 @@ ol,ul{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}
     <button type="button" class="go" id="share">ส่งผลนี้ให้คนอื่นดู</button><p class="hint" id="shared" role="status"></p></div>
   </div>
  </section>
+ <section class="band" id="tou">
+  <div class="grid half">
+   <div class="stackv"><h2 id="touH"></h2><p id="touP"></p><div id="touGauge"></div>
+    <div><button type="button" class="go" id="touMore" data-open="dTou">ก่อนเปลี่ยนมิเตอร์ ต้องรู้อะไรบ้าง</button></div></div>
+   <div id="touRows"></div>
+  </div>
+ </section>
  <section class="band"><div class="stackv">
   <h2>อยากรู้ลึกกว่านี้ แตะดูทีละเรื่อง</h2><p id="level"></p>
   <div>
@@ -174,6 +187,10 @@ ol,ul{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}
    <label class="check" id="wSell"><input type="checkbox" id="sell"><span>รวมรายได้ขายไฟส่วนเกิน 2.20 บาทต่อหน่วย นาน 10 ปี <span class="hint">เลือกเมื่อได้รับอนุมัติแล้ว เพราะโครงการมีโควตา</span></span></label>
    <label class="check" id="wVat"><input type="checkbox" id="vatRecover"><span>กิจการขอคืนภาษีซื้อ (VAT) ได้ <span class="hint">โรงพยาบาลและสถานศึกษามักขอคืนไม่ได้</span></span></label>
    <label class="check" id="wCit"><input type="checkbox" id="cit"><span>คิดผลหลังภาษีเงินได้นิติบุคคล 20% <span class="hint">หักค่าเสื่อมราคา 5 ปี</span></span></label></div></details></form>
+</div></details>
+<details class="panel" id="dTou"><summary>เปลี่ยนเป็นมิเตอร์ TOU ต้องรู้อะไรบ้าง</summary><div class="stackv">
+<ol id="touList"></ol>
+<div class="f2" style="max-width:900px"><div><label for="wkon">หน่วยที่ใช้ จันทร์ถึงศุกร์ 9.00–22.00 น. รวม 5 วัน</label><input id="wkon" inputmode="decimal" autocomplete="off"></div><div><label for="wkall">หน่วยที่ใช้ทั้งสัปดาห์ รวม 7 วัน</label><input id="wkall" inputmode="decimal" autocomplete="off"></div><div><label for="tmc" id="touL"></label><input id="tmc" inputmode="decimal" autocomplete="off"></div></div><p id="wkMsg" role="status"></p>
 </div></details>
 <details class="panel" id="dSize"><summary>ลองขนาดอื่น</summary><div class="stackv">
 <p class="hint">กำไรหรือขาดทุนสุทธิ 25 ปีในกรณีระวัง คิดเป็นมูลค่าเงินวันนี้ (NPV) แตะเพื่อเปลี่ยนขนาด 1 kWp คือแผงขนาด 1 กิโลวัตต์</p><div class="rows" id="sizes"></div>
@@ -215,7 +232,7 @@ ol,ul{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}
 </div>
 </main>
 <section class="band noprint" id="guide"><div class="stackv"><h2>วิดีโอสอนใช้ ไม่เกิน 2 นาที</h2>
- <video controls playsinline preload="none" poster="video/guide-v3.jpg" src="video/guide-v3.mp4" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:12px;background:#1f8f62" aria-label="วิดีโอการ์ตูนสอนใช้โซลาร์คุ้มไหม มีเสียงบรรยายไทย คำบรรยายไทยและอังกฤษ"></video>
+ <video controls playsinline preload="none" poster="video/guide-v4.jpg" src="video/guide-v4.mp4" style="width:100%;max-width:960px;aspect-ratio:16/9;border-radius:12px;background:#1f8f62" aria-label="วิดีโอการ์ตูนสอนใช้โซลาร์คุ้มไหม มีเสียงบรรยายไทย คำบรรยายไทยและอังกฤษ"></video>
 </div></section>
 <footer class="band pale"><p><b>พัฒนาโดย นายศุภเดช นิยมทอง</b><br>ลิขสิทธิ์ © 2569 นายศุภเดช นิยมทอง แต่ผู้เดียว สงวนลิขสิทธิ์ตามกฎหมาย ห้ามทำซ้ำ ดัดแปลง หรือเผยแพร่โดยไม่ได้รับอนุญาต</p><p class="hint">ลิขสิทธิ์ครอบคลุมแอปและวิดีโอ ไม่รวมข้อมูลอ้างอิงซึ่งเป็นของแหล่งที่มาแต่ละแห่ง</p></footer>
 <script src="engine.js"></script>

@@ -21,6 +21,8 @@
       mmv:  { name: 'ขนาดกลาง/ใหญ่ TOU แรงดัน 22-33 kV', ft: 'other', svc: 312.24, on: 4.1839, off: 2.6037, dem: 132.93 },
       mhv:  { name: 'ขนาดกลาง/ใหญ่ TOU แรงดัน 69 kV ขึ้นไป', ft: 'other', svc: 312.24, on: 4.1025, off: 2.5849, dem: 74.14 },
     },
+    // ค่าเปลี่ยนเป็นมิเตอร์ TOU แรงต่ำ รวม VAT ใช้ด้านสูงไว้ก่อน: PEA 3 เฟส 3,750 + VAT (ประกาศ 12 มิ.ย. 2569) / MEA ยังไม่พบประกาศ ใช้ค่าสูงสุดที่พบในบทความ
+    touMeter: { pea: 4013, mea: 6000 },
     export: { price: 2.2, years: 10, maxKw: 5 }, // โซลาร์ภาคประชาชน เฉพาะบ้าน
   };
 
@@ -251,6 +253,22 @@
     return kwh * facts.kwPerKwh < 30 ? 's' : 'mmv';
   }
 
+  /* เทียบ 4 ทาง: อยู่แบบเดิม / สลับมิเตอร์ (ปกติ <-> TOU) / โซลาร์ / ทำทั้งคู่ ใช้กรณีกลาง
+     คิดค่าไฟใหม่ทั้งบิลทุกกรณี เพราะติดโซลาร์แล้วสัดส่วนไฟช่วงแพงเปลี่ยน จึงบวกกันตรง ๆ ไม่ได้
+     คืน null เมื่อเป็นกิจการขนาดกลาง/ใหญ่ ซึ่งใช้อัตรา TOU อยู่แล้ว */
+  function compareTou(inp, kwp, meter) {
+    const alt = { r: 'rtou', rtou: 'r', s: 'stou', stou: 's' }[inp.cls];
+    if (!alt) return null;
+    const vatF = inp.vatRecover ? 1 : 1 + RATES.vat, isTou = !RATES.classes[inp.cls].tiers, tou = isTou ? inp.cls : alt, flat = isTou ? alt : inp.cls;
+    const now = evalScenario(inp, kwp, 'base'), sun = evalScenario({ ...inp, cls: alt }, kwp, 'base');
+    const cost = (cls, on) => inp.monthKwh.reduce((a, k) => a + energyCost(cls, k * on, k * (1 - on), now.ft), 0) * vatF;
+    const on = inp.facts.onShare, sw = cost(inp.cls, on) - cost(alt, on), ref = cost(flat, on);
+    let lo = 0, hi = 1; // สัดส่วนไฟช่วงแพงที่ทำให้ TOU กับอัตราปกติจ่ายเท่ากัน
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (cost(tou, m) < ref) lo = m; else hi = m; }
+    const cf = sun.cf.map((v, y) => (y ? v + sw * (1 + ASSUME.scen.base.esc) ** (y - 1) : v - meter));
+    return { alt, isTou, on, even: lo, meter, sw, solar: now.save1, both: sw + sun.save1, swPay: sw > 0 ? meter / sw : null, solarPay: now.payback, bothPay: payback(cf), capex: now.capex };
+  }
+
   /* ---------- 7. เทียบวิธีลงทุน (กรณีเดียวกัน ต่างที่ใครออกเงิน) ---------- */
   function finance(s, disc, o) {
     const Y = ASSUME.years;
@@ -277,7 +295,7 @@
     return { r, perKwp, lo, hi, y, yb, yf, flags, v: verdict(r) };
   }
 
-  const api = { RATES, ASSUME, PROFILES: P, MDAYS, DAYS, dayShapes, loadFacts, energyCost, bill, kwhFromBill, energyYear, pricePerKwp, npv, irr, payback, evalScenario, evalSize, recommend, verdict, maxPrice, guessClass, finance, checkQuote };
+  const api = { RATES, ASSUME, PROFILES: P, MDAYS, DAYS, dayShapes, loadFacts, energyCost, bill, kwhFromBill, energyYear, pricePerKwp, npv, irr, payback, evalScenario, evalSize, recommend, verdict, maxPrice, guessClass, compareTou, finance, checkQuote };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Solar = api;
 })(typeof self !== 'undefined' ? self : this);

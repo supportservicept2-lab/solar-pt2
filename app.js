@@ -11,7 +11,7 @@ const both = (a, b, f) => { const x = f(a), y = f(b), u = x.split(' ').pop(); re
 const yrs = (p) => (p === null ? 'เกิน 25 ปี' : fm(p, 1) + ' ปี');
 
 /* ---------- ค่าเริ่มต้น (ตัวอย่าง) ---------- */
-const common = { prov: 'กรุงเทพมหานคร', unit: 'baht', bill: '', done: false, clsSet: false, ftSet: false, era: new Date() < new Date(2027, 1, 1) ? 'old' : 'new', onk: '', offk: '', roof: '', aspect: 'M', shade: '0', age: 'x', extra: '', price: '', taxRate: '0', sell: false, cit: false, vatRecover: false, kwp: 0, ppaDisc: '10', term: '7', ppaTerm: '15' };
+const common = { prov: 'กรุงเทพมหานคร', unit: 'baht', bill: '', done: false, clsSet: false, ftSet: false, era: new Date() < new Date(2027, 1, 1) ? 'old' : 'new', onk: '', offk: '', wkon: '', wkall: '', tmc: '', roof: '', aspect: 'M', shade: '0', age: 'x', extra: '', price: '', taxRate: '0', sell: false, cit: false, vatRecover: false, kwp: 0, ppaDisc: '10', term: '7', ppaTerm: '15' };
 const one = (o) => ({ ...common, months: Array(12).fill(''), quotes: [{ n: '', k: '', p: '', c: '' }], ...o });
 const fresh = () => ({ type: 'home', step: 1, by: {
   home: one({ profile: 'homeIn', cls: 'r', ft: String(S.RATES.ft.home), disc: '5', rate: '2.5' }),
@@ -23,7 +23,7 @@ const CHIPS = { home: [1500, 3000, 5000, 8000, 12000, 20000], building: [20000, 
 const PROFQ = { home: 'กลางวันที่บ้านใช้ไฟแค่ไหน', building: 'เป็นอาคารแบบไหน', factory: 'เดินเครื่องช่วงไหน' };
 let st = fresh();
 const cur = () => st.by[st.type];
-const FIELDS = ['bill', 'unit', 'prov', 'cls', 'era', 'onk', 'offk', 'ft', 'roof', 'aspect', 'shade', 'age', 'extra', 'price', 'disc', 'taxRate', 'rate', 'term', 'ppaDisc', 'ppaTerm'];
+const FIELDS = ['bill', 'unit', 'prov', 'cls', 'era', 'onk', 'offk', 'ft', 'roof', 'aspect', 'shade', 'age', 'extra', 'price', 'disc', 'taxRate', 'rate', 'term', 'ppaDisc', 'ppaTerm', 'wkon', 'wkall', 'tmc'];
 const CHECKS = ['sell', 'vatRecover', 'cit'];
 const CLS = { home: ['r', 'rtou'], building: ['s', 'stou', 'mlv', 'mmv', 'mhv'], factory: ['s', 'stou', 'mlv', 'mmv', 'mhv'] };
 
@@ -43,15 +43,22 @@ function autoClass() {
   if ($('cls').value !== c.cls) $('cls').value = c.cls;
   if (document.activeElement !== $('ft')) $('ft').value = c.ft;
 }
+/* จดมิเตอร์ 1 สัปดาห์: สัดส่วนไฟช่วงแพง ปรับด้วยวันทำงานจริงทั้งปี (245 จาก 261 วัน เพราะวันหยุดราชการคิดราคาถูก) */
+function weekOn(c) {
+  const a = num(c.wkon), b = num(c.wkall);
+  return S.RATES.classes[c.cls].tiers && a > 0 && b > a ? Math.min(0.9, Math.max(0.05, (a / b) * (245 / 261))) : 0;
+}
+const MEA = ['กรุงเทพมหานคร', 'นนทบุรี', 'สมุทรปราการ'];
+const util = (c) => (MEA.includes(c.prov) ? { k: 'mea', n: 'การไฟฟ้านครหลวง (MEA)', t: '1130' } : { k: 'pea', n: 'การไฟฟ้าส่วนภูมิภาค (PEA)', t: '1129' });
 function build() {
   const c = cur(), tou = !S.RATES.classes[c.cls].tiers, on = num(c.onk), off = num(c.offk), touData = tou && on > 0 && off > 0;
-  const shapes = S.dayShapes(c.profile, touData ? on / (on + off) : 0), facts = S.loadFacts(shapes);
+  const wk = weekOn(c), shapes = S.dayShapes(c.profile, touData ? on / (on + off) : wk), facts = S.loadFacts(shapes);
   const ft = num(c.ft), m12 = c.months.map(num), full = m12.every((v) => v > 0);
   const billFt = S.RATES.classes[c.cls].ft === 'other' && c.era === 'old' ? S.RATES.ft.before2570 : ft;
   const one = touData ? on + off : c.unit === 'kwh' ? num(c.bill) : S.kwhFromBill(c.cls, num(c.bill), facts, billFt);
   const inp = { type: st.type, cls: c.cls, sun: sunOf(c), shapes, facts, monthKwh: full ? m12 : Array(12).fill(one), ft,
     roof: num(c.roof), price: num(c.price), extra: num(c.extra), disc: num(c.disc) / 100, taxRate: num(c.taxRate), sell: c.sell && st.type === 'home', vatRecover: c.vatRecover && st.type !== 'home', cit: c.cit };
-  return { inp, one, full, touData };
+  return { inp, one, full, touData, known: touData || wk > 0 };
 }
 
 /* ---------- ภาพหลังคา ---------- */
@@ -129,6 +136,46 @@ function drawDay(inp, r) {
   hover(svg, w, L, w - R, 24, (i) => `<b>${i}.00 น.</b><br>ใช้ไฟ ${fm(load[i], load[i] < 10 ? 2 : 0)} กิโลวัตต์<br>โซลาร์ ${fm(gen[i], gen[i] < 10 ? 2 : 0)} กิโลวัตต์`);
 }
 
+/* ---------- โซลาร์ หรือมิเตอร์ TOU ---------- */
+const mon = (y) => (y === null ? '' : y < 1 / 12 ? 'ไม่ถึงเดือน' : y < 2 ? `ราว ${fm(Math.ceil(y * 12))} เดือน` : ' ' + yrs(y));
+function touView(b, r, v) {
+  const c = cur(), u = util(c), cl = S.RATES.classes[c.cls], place = st.type === 'home' ? 'บ้านนี้' : 'ที่นี่', meter = num(c.tmc) || S.RATES.touMeter[u.k];
+  const t = S.compareTou(b.inp, r.kwp, meter);
+  $('dTou').hidden = !t; $('touMore').hidden = !t; $('touL').textContent = `ค่าเปลี่ยนมิเตอร์ (บาท) ไม่ใส่จะใช้ ${fm(S.RATES.touMeter[u.k])}`;
+  if (!t) {
+    const m = r.base.e.months, on = m.reduce((a, x) => a + x.on, 0), all = m.reduce((a, x) => a + x.on + x.off, 0);
+    $('touH').textContent = 'กิจการขนาดนี้ใช้อัตรา TOU อยู่แล้ว';
+    $('touP').innerHTML = `ค่าไฟช่วงแพง (จันทร์ถึงศุกร์ 9.00–22.00 น.) หน่วยละ ${cl.on.toFixed(2)} บาท ช่วงถูก ${cl.off.toFixed(2)} บาท ก่อน Ft และ VAT ผลด้านบนคิดด้วยอัตรานี้แล้ว`;
+    $('touRows').innerHTML = `<p><b>ไฟจากโซลาร์ ${fm((on / all) * 100)}% ช่วยลดไฟในช่วงแพง</b> ดูหน่วย On Peak และ Off Peak ในบิล แล้วใส่ในหัวข้อ "เพิ่มข้อมูลให้แม่นขึ้น" ผลจะแม่นขึ้น</p>`;
+    $('touGauge').innerHTML = ''; return { txt: 'กิจการขนาดนี้ใช้อัตรา TOU อยู่แล้ว ผลข้างต้นคิดตามอัตรา TOU' };
+  }
+  // เผื่อความคลาดเคลื่อนของรูปแบบใช้ไฟ: ยังไม่มีข้อมูลมิเตอร์จริง ต้องห่างจากจุดเท่ากันอย่างน้อย 4%
+  const gap = (t.even - t.on) * (t.isTou ? -1 : 1), tol = b.known ? 0.01 : 0.04, ok = v !== 'no';
+  const s = gap < -tol ? 'bad' : gap < tol || t.swPay === null || t.swPay > 3 ? 'near' : 'good', sw = t.isTou ? 'กลับไปอัตราปกติ' : 'เปลี่ยนมิเตอร์ TOU', big = t.sw >= t.solar * 0.5;
+  const pick = s === 'good' ? (ok ? 'both' : 'tou') : ok ? 'solar' : 'none';
+  const head = t.isTou
+    ? { good: ok ? 'อัตราปกติถูกกว่า TOU และควรติดโซลาร์ด้วย' : 'อัตราปกติถูกกว่า TOU สำหรับ' + place, near: 'TOU กับอัตราปกติจ่ายใกล้เคียงกัน', bad: ok ? 'ใช้ TOU ต่อไป แล้วติดโซลาร์เสริม' : 'ใช้ TOU ต่อไป ดีอยู่แล้ว' }[s]
+    : { good: !ok ? 'เปลี่ยนมิเตอร์ TOU ก่อน โซลาร์ยังไม่คุ้มตอนนี้' : big ? 'เริ่มจากมิเตอร์ TOU ก่อน แล้วค่อยติดโซลาร์' : 'ติดโซลาร์เป็นหลัก เสริมด้วยมิเตอร์ TOU', near: ok ? 'ติดโซลาร์ก่อน ส่วน TOU ต้องเช็กเพิ่ม' : 'TOU ยังก้ำกึ่ง เช็กก่อนเปลี่ยน', bad: ok ? 'ติดโซลาร์ดีกว่า อย่าเพิ่งเปลี่ยนเป็น TOU' : 'อยู่แบบเดิมดีที่สุดตอนนี้' }[s];
+  $('touH').textContent = head;
+  const T = S.RATES.classes[t.isTou ? c.cls : t.alt];
+  $('touP').innerHTML = `<b>มิเตอร์ TOU</b> คิดค่าไฟตามเวลา จันทร์ถึงศุกร์ 9.00–22.00 น. แพง หน่วยละ ${T.on.toFixed(2)} บาท กลางคืนและวันหยุดถูก หน่วยละ ${T.off.toFixed(2)} บาท (ก่อน Ft และ VAT)`;
+  const rows = [['none', 'อยู่แบบเดิม', 0, 'ไม่ต้องลงทุน'], ['tou', sw, t.sw, s === 'near' ? `จ่ายราว ${baht(meter)} ผลต่างน้อย เช็กก่อนเปลี่ยน` : t.sw > 0 ? `จ่ายราว ${baht(meter)} คืนทุน${mon(t.swPay)}` : 'ค่าไฟแพงขึ้น ไม่ควรเปลี่ยน'], ['solar', 'ติดโซลาร์', t.solar, `จ่าย ${baht(t.capex)} คืนทุน ${t.solarPay === null ? 'เกิน 25 ปี' : yrs(t.solarPay)}`], ['both', 'ทำทั้งคู่', t.both, `จ่าย ${baht(t.capex + meter)} คืนทุน ${t.bothPay === null ? 'เกิน 25 ปี' : yrs(t.bothPay)}`]];
+  const wa = num(c.wkon), wb = num(c.wkall);
+  $('wkMsg').textContent = t.isTou ? '' : wa && wb ? (wb > wa ? `ใช้ค่านี้แล้ว ไฟช่วงแพงราว ${fm(t.on * 100)}%` : 'หน่วยทั้งสัปดาห์ต้องมากกว่าหน่วยช่วง 9.00–22.00 น. ตรวจตัวเลขอีกครั้ง') : wa || wb ? 'ใส่ให้ครบทั้งสองช่อง แอปจึงจะคิดให้' : '';
+  const mx = Math.max(...rows.map((x) => Math.abs(x[2])), 1);
+  $('touRows').innerHTML = '<h3>ค่าไฟที่ลดได้ต่อเดือน</h3>' + rows.map(([k, n, x, d]) => `<div class="opt${k === pick ? ' on' : ''}" data-k="${k}"><b>${n}${k === pick ? ' <em>แนะนำ</em>' : ''}</b><b class="n">${x === 0 ? 'ลด 0 บาท' : `${x < 0 ? 'เพิ่ม' : 'ลด'} ${baht(Math.abs(x) / 12)}`}</b>${x ? `<span class="bar ${x < 0 ? 'neg' : ''}" style="width:${(Math.abs(x) / mx) * 100}%"></span>` : ''}<small>${d}</small></div>`).join('') + '<p class="hint">คิดปีแรก กรณีปกติ</p>';
+  const p = (x) => fm(x * 100), extra = s === 'bad' && !t.isTou && t.both > t.solar ? ' หลังติดโซลาร์แล้ว TOU อาจกลับมาคุ้ม ให้คิดใหม่อีกครั้ง' : '';
+  $('touGauge').innerHTML = `<h3>${place === 'บ้านนี้' ? 'บ้านนี้' : 'ที่นี่'}ใช้ไฟช่วงแพง${b.known ? '' : 'ราว'} ${p(t.on)}% ${t.on < t.even ? 'ยังไม่เกิน' : 'เกิน'}จุดตัดสิน ${p(t.even)}%</h3><div class="gauge" role="img" aria-label="ใช้ไฟช่วงแพง ${p(t.on)}% จุดตัดสิน ${p(t.even)}%"><i style="width:${t.on * 100}%"></i><u style="left:${t.even * 100}%"></u></div><p>ถ้าใช้ไฟช่วงแพงเกิน ${p(t.even)}% มิเตอร์ TOU จะแพงกว่าแบบปกติ${extra} ${b.known ? 'ตัวเลขนี้มาจากมิเตอร์ที่คุณจด' : 'ตัวเลขนี้ประมาณจากคำตอบข้อ 3 ควรจดมิเตอร์จริงก่อนเปลี่ยน'}</p>`;
+  $('touList').innerHTML = [
+    '<b>จดมิเตอร์ 1 สัปดาห์</b> วันจันทร์ถึงศุกร์ จดเลขตอน 9 โมงเช้าและ 4 ทุ่ม รวมส่วนต่าง 5 วัน แล้วเทียบกับหน่วยที่ใช้ทั้งสัปดาห์ ใส่ในช่องด้านล่าง แอปจะคิดใหม่ให้',
+    `<b>ถามค่าเปลี่ยนมิเตอร์</b> ${u.k === 'pea' ? 'PEA ประกาศ 3,300 บาทสำหรับ 1 เฟส และ 3,750 บาทสำหรับ 3 เฟส ยังไม่รวม VAT' : 'MEA มีรายงานตั้งแต่ราว 3,350 ถึง 6,000 บาท ยังไม่ตรงกัน ต้องถามก่อน'}`,
+    '<b>ถามเงื่อนไขเปลี่ยนกลับ</b> เอกสารอัตราค่าไฟ PEA ปี 2566 ระบุว่าต้องใช้ TOU อย่างน้อย 12 เดือนก่อนขอกลับอัตราปกติ',
+    '<b>ย้ายงานที่ใช้ไฟมากไปหลัง 4 ทุ่มหรือวันหยุด</b> เช่น ชาร์จรถไฟฟ้า ซักผ้า ปั๊มน้ำ ทำได้จริงแค่ไหน ถ้ามีรถไฟฟ้าชาร์จกลางคืน TOU จะคุ้มขึ้น',
+    '<b>ถ้าทำทั้งคู่</b> แจ้งการไฟฟ้าว่าจะใช้ TOU พร้อมขอเชื่อมต่อโซลาร์ และให้ช่างคิดค่าไฟที่ลดด้วยอัตรา TOU',
+    `<b>ติดต่อ</b> ${u.n} โทร ${u.t}`].map((x) => `<li>${x}</li>`).join('');
+  return { t, head, txt: `${head}\n• ${sw}: ${t.sw < 0 ? 'ค่าไฟเพิ่ม' : 'ลด'} ${baht(Math.abs(t.sw) / 12)} ต่อเดือน (ค่ามิเตอร์ราว ${baht(meter)})\n• ติดโซลาร์: ลด ${baht(t.solar / 12)} ต่อเดือน\n• ทำทั้งคู่: ลด ${baht(t.both / 12)} ต่อเดือน\n• ใช้ไฟช่วงแพง${b.known ? '' : 'ราว'} ${p(t.on)}% จุดที่ TOU เริ่มแพงกว่าคือ ${p(t.even)}%${b.known ? '' : ' (ประมาณจากรูปแบบใช้ไฟ ต้องจดมิเตอร์ยืนยัน)'}` };
+}
+
 /* ---------- เนื้อหาคงที่ ---------- */
 const L = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 function sources(c, r) {
@@ -138,6 +185,8 @@ function sources(c, r) {
     ['แสงแดด', `${fm(y)} หน่วยต่อ 1 kWp ต่อปี`, D.conf, D.srcHtml],
     ['เทียบกับงานวิจัย', 'หลังคาสถานี BTS กรุงเทพฯ จำลองได้ 1,380 หน่วยต่อ kWp ต่อปี แอปนี้ได้ 1,368 เมื่อหันทิศใต้', 'b', L('https://ph01.tci-thaijo.org/index.php/lej/article/view/241210', 'วารสารวิชาการ ThaiJO') + ' (เป็นผลจำลอง ยังไม่ได้เทียบกับมิเตอร์จริง)'],
     ['ค่าไฟฐาน', t ? t.map((x) => fm(x[1], 4)).join(' / ') + ' บาท ตามขั้นการใช้' : `On Peak ${fm(cl.on, 4)} Off Peak ${fm(cl.off, 4)} บาท`, t && st.type === 'home' ? 'a' : 'b', st.type === 'home' ? L('https://region2.prd.go.th/th/content/category/detail/id/6/cid/9/iid/532031', 'ประกาศ PEA บิล ก.ย. 2569') : L('https://www.leonics.com/2026-09-28-thailand-electricity-tariff-tou-demand-charge-pea-mea.html', 'ตารางอัตรา ใช้ตั้งแต่ พ.ค. 2566')],
+    ...(S.RATES.classes[c.cls].ft === 'home' ? [['อัตรามิเตอร์ TOU', `ช่วงแพง ${fm(S.RATES.classes.rtou.on, 4)} ช่วงถูก ${fm(S.RATES.classes.rtou.off, 4)} บาท`, 'b', L('https://capsolar.co.th/en/knowledge/thailand-electricity-tariff', 'ตารางอัตรา TOU 2569') + ' ' + L('https://www.pea.co.th/sites/default/files/documents/tariff/Electricity_Tariff_MAY_2023.pdf', 'เอกสารอัตราและเงื่อนไข 12 เดือน (PEA พ.ค. 2566)')],
+      ['ค่าเปลี่ยนมิเตอร์ TOU', util(c).k === 'pea' ? 'ใช้ 4,013 บาท คือ 3 เฟส 3,750 บาท รวม VAT' : 'ใช้ 6,000 บาท เป็นค่าสูงสุดที่พบ ต้องถาม MEA', util(c).k === 'pea' ? 'a' : 'c', L('https://www.thansettakij.com/economy/energy/661325', 'ประกาศค่ามิเตอร์ TOU ของ PEA') + ' ' + L('https://www.posttoday.com/smart-city/743941', 'บทวิเคราะห์ค่ามิเตอร์ TOU ปี 2569')]] : []),
     ['ค่า Ft', `งวดนี้ ${c.ft} บาท ใช้ในกรณีดี กรณีปกติใช้ ${fm(r.base.ft, 4)} กรณีระวังใช้ ${fm(r.cons.ft, 4)}`, 'a', L('https://www.mea.or.th/public-relations/corporate-news-activities/announcement/mea-ft-electricity-tariff-jan-apr-2570', 'การไฟฟ้านครหลวง งวด ม.ค.-เม.ย. 2570')],
     ['ราคาติดตั้ง', `${fm(S.pricePerKwp(r.kwp, 1))} ถึง ${fm(S.pricePerKwp(r.kwp, 3))} บาทต่อ kWp`, 'b', L('https://pea-rangsit.com/systems/10kw/', 'ราคาบ้าน 10 kW') + ' ' + L('https://brighten-gen.com/blog/solar-cell-epc', 'ราคาโรงงาน')],
     ['แผงเสื่อมต่อปี', `${A.scen.fav.deg * 100}% / ${A.scen.base.deg * 100}% / ${A.scen.cons.deg * 100}%`, 'a', L('https://www.nrel.gov/pv/fleet-performance-data-initiative', 'NREL PV Fleet (เขตร้อน 0.88%)')],
@@ -187,7 +236,8 @@ function render() {
   }
   const kwp = c.kwp && rec.all.some((x) => x.kwp === c.kwp) ? c.kwp : rec.best.kwp;
   const r = S.evalSize(inp, kwp), v = S.verdict(r), auto = kwp === rec.best.kwp;
-  last = { inp, r, v };
+  const tou = touView(b, r, v);
+  last = { inp, r, v, tou };
   $('scene').innerHTML = scene(st.type, kwp);
   // ราคาสูงสุดที่ยังคุ้มแม้คิดแบบระวัง ปัดลง 3 หลัก
   const mp0 = S.maxPrice(inp, kwp), q = 10 ** Math.max(0, Math.floor(Math.log10(mp0 || 1)) - 2), mp = Math.floor(mp0 / q) * q, low = S.pricePerKwp(kwp, 1) * kwp * (home || inp.vatRecover ? 1 : 1 + S.RATES.vat);
@@ -254,6 +304,9 @@ function render() {
 • IRR: ${pc(r.cons.irr)} / ${pc(r.base.irr)}
 • ผลิตไฟปีแรก: ${fm(r3(r.cons.e.gen))} / ${fm(r3(r.base.e.gen))} หน่วย
 • ลดคาร์บอนปีแรก: ${fm((r.cons.e.used * S.ASSUME.co2) / 1000, 1)} / ${fm((r.base.e.used * S.ASSUME.co2) / 1000, 1)} ตันคาร์บอนไดออกไซด์เทียบเท่า
+
+เทียบกับมิเตอร์ TOU (กรณีปกติ)
+${tou.txt}
 
 ทางเลือกการลงทุน (NPV กรณีระวัง)
 • เงินสด ${baht(F.cash.npv)}
@@ -324,7 +377,7 @@ ${TYPES[st.type]} จังหวัด${c.prov} ค่าไฟเดือน�
 ขนาด ${fm(r.kwp)} กิโลวัตต์ ค่าติดตั้ง ${both(r.base.capex, r.cons.capex, baht)}
 ประหยัดเดือนละ ${both(r.cons.save1 / 12, r.base.save1 / 12, baht)}
 คืนทุน ${yrs(r.base.payback)} (กรณีระวัง ${yrs(r.cons.payback)})
-เป็นผลเบื้องต้น ต้องให้วิศวกรสำรวจก่อนติดตั้งจริง
+${last.tou.head ? `เทียบมิเตอร์ TOU: ${last.tou.head}\n` : ''}เป็นผลเบื้องต้น ต้องให้วิศวกรสำรวจก่อนติดตั้งจริง
 ลองประเมินเอง: https://solar-pt2.vercel.app`;
 }
 const COPY = 'คัดลอกแล้ว วางใน LINE หรืออีเมลได้เลย';
