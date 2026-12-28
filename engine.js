@@ -236,6 +236,21 @@
   }
   const verdict = (r) => (r.cons.npv >= 0 ? 'yes' : r.base.npv >= 0 ? 'maybe' : 'no');
 
+  /* ราคาระบบสูงสุดที่ยังคุ้มแม้คิดแบบระมัดระวัง (NPV = 0) ใช้บอกผู้ใช้ว่า "ไม่ควรจ่ายเกิน" */
+  function maxPrice(inp, kwp) {
+    const f = (p) => evalScenario({ ...inp, price: p }, kwp, 'cons').npv;
+    if (f(1) <= 0) return 0;
+    let lo = 1, hi = kwp * 200000;
+    for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; }
+    return lo;
+  }
+  /* เดาประเภทมิเตอร์ของกิจการจากค่าไฟ: ความต้องการไฟฟ้าสูงสุดไม่ถึง 30 kW = กิจการขนาดเล็ก (ประเภท 2.1) นอกนั้น = ขนาดกลาง/ใหญ่ 22-33 kV */
+  function guessClass(type, amount, unit, facts) {
+    if (type === 'home') return 'r';
+    const kwh = unit === 'kwh' ? amount : kwhFromBill('s', amount, facts, RATES.ft.home);
+    return kwh * facts.kwPerKwh < 30 ? 's' : 'mmv';
+  }
+
   /* ---------- 7. เทียบวิธีลงทุน (กรณีเดียวกัน ต่างที่ใครออกเงิน) ---------- */
   function finance(s, disc, o) {
     const Y = ASSUME.years;
@@ -262,7 +277,7 @@
     return { r, perKwp, lo, hi, y, yb, yf, flags, v: verdict(r) };
   }
 
-  const api = { RATES, ASSUME, PROFILES: P, MDAYS, DAYS, dayShapes, loadFacts, energyCost, bill, kwhFromBill, energyYear, pricePerKwp, npv, irr, payback, evalScenario, evalSize, recommend, verdict, finance, checkQuote };
+  const api = { RATES, ASSUME, PROFILES: P, MDAYS, DAYS, dayShapes, loadFacts, energyCost, bill, kwhFromBill, energyYear, pricePerKwp, npv, irr, payback, evalScenario, evalSize, recommend, verdict, maxPrice, guessClass, finance, checkQuote };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Solar = api;
 })(typeof self !== 'undefined' ? self : this);
