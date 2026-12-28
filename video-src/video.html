@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600;700&family=Mulish:wght@800&display=block">
+<style>
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;overflow:hidden;font-family:Mitr,sans-serif;background:#259c6d}
+#st{position:relative;width:1920px;height:1080px;overflow:hidden}#st>*{position:absolute;left:0;top:0}
+svg{overflow:visible}svg text{font-family:Mitr;font-weight:600}
+#ph{width:660px;height:1100px;background:#2c2024;border-radius:64px;padding:20px;box-shadow:0 24px 60px rgba(60,30,30,.35);transform-origin:50% 100%}
+#sc{position:relative;width:620px;height:1100px;border-radius:46px;overflow:hidden;background:#fff}
+#sc img{position:absolute;left:0;top:0;width:620px;display:none}
+#fade{width:1920px;height:330px;top:750px!important;background:linear-gradient(transparent,rgba(48,26,32,.82) 78%)}
+.sub{width:1920px;text-align:center;font-weight:600;color:#fff;paint-order:stroke fill;-webkit-text-stroke:15px #35222a;white-space:nowrap}
+#th{top:898px!important;font-size:51px;line-height:80px}#th b{color:#ffd94a;font-weight:600}
+#en{top:984px!important;font:800 32px/42px Mulish,sans-serif;color:#d9f7e8;-webkit-text-stroke:9px #35222a}
+#ft{top:1037px!important;font-size:21px;line-height:32px;font-weight:500;-webkit-text-stroke:6px #35222a}
+</style></head><body><div id="st"><svg id="bg" width="1920" height="1080"></svg><div id="ph"><div id="sc"></div></div><svg id="fg" width="1920" height="1080"></svg><div id="fade"></div><div id="th" class="sub"></div><div id="en" class="sub"></div><div id="ft" class="sub">พัฒนาโดย นายศุภเดช นิยมทอง · ลิขสิทธิ์ © 2569 แต่ผู้เดียว · ผลประเมินเบื้องต้น ต้องให้วิศวกรสำรวจก่อนลงทุนจริง</div><svg id="top" width="1920" height="1080"></svg></div>
+<script src="shots.js"></script><script src="timeline.js"></script>
+<script>
+const $=i=>document.getElementById(i),K='#35222a',{sin,cos,PI,min,max,abs,floor,round}=Math;
+const cl=(x,a=0,b=1)=>max(a,min(b,x)),ez=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
+const pop=x=>{x=cl(x);const c=1.9;return x===0?0:1+(c+1)*(x-1)**3+c*(x-1)**2};
+const G=(x,y,s,o,r=0,op=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" opacity="${op}">${o}</g>`;
+const R=(x,y,w,h,f,r=0,sw=6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${sw?` stroke="${K}" stroke-width="${sw}"`:''}/>`;
+const T=(x,y,s,f,t,a='middle',x2='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="${a}" ${x2}>${t}</text>`;
+const pill=(cx,y,w,h,f,t,s,tc='#fff')=>R(cx-w/2,y,w,h,f,h/2,5)+T(cx,y+h/2+s*.36,s,tc,t);
+const DEF=`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a9e0f7"/><stop offset="1" stop-color="#eaf9f0"/></linearGradient><linearGradient id="room"><stop stop-color="#c8f2df"/><stop offset=".45" stop-color="#f3f2d6"/><stop offset="1" stop-color="#fad3bf"/></linearGradient><radialGradient id="card"><stop stop-color="#38c08a"/><stop offset="1" stop-color="#1f8f62"/></radialGradient><linearGradient id="hair" x2="0" y2="1"><stop stop-color="#7d4631"/><stop offset="1" stop-color="#542a1f"/></linearGradient><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#fdddc2"/><stop offset="1" stop-color="#f6c3a1"/></linearGradient><linearGradient id="tree" x2="0" y2="1"><stop stop-color="#5fce93"/><stop offset="1" stop-color="#2f9a68"/></linearGradient></defs>`;
+
+/* ---------- ตัวละคร : พิกัดท้องถิ่น กว้าง ~300 สูง ~560 จุดยืน (150,560) ---------- */
+function limb(pts,c,w=36){const d='M'+pts.map(p=>p.join(' ')).join('L');return `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w+12}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`}
+const hand=(x,y)=>`<circle cx="${x}" cy="${y}" r="21" fill="url(#skin)" stroke="${K}" stroke-width="6"/>`;
+/* pose: L,R = [ศอก,มือ] ; mood: smile|happy|sad ; talk 0..1 */
+function who(k,t,o={}){
+ const seed={mali:0,yai:1.3,sun:2.1}[k],bl=((t+seed)%3.4)<.13,talk=o.talk?abs(sin(t*13+seed))*.9+.1:0,mood=o.mood||'smile',b=sin(t*2.2+seed)*3;
+ const C={mali:['#f2b632','#d99a1e'],yai:['#a77bd6','#8a5cbf'],sun:['#fff','#e6ece8']}[k];
+ const PL={down:[[78,330],[82,392]],wave:[[52,300],[36,212+sin(t*9)*12]],up:[[56,262],[70,178]],hip:[[52,336],[104,372]],bill:[[84,340],[132,352]],point:[[48,300],[-14,262]],chin:[[74,350],[116,262]]};
+ const mir=a=>a.map(([x,y])=>[300-x,y]),pl=PL[o.L||'down'],pr=mir(PL[o.R||'down']);let s='';
+ s+=`<ellipse cx="150" cy="560" rx="100" ry="15" fill="#35222a" opacity=".18"/>`;
+ if(k==='yai')s+=limb([[128,470],[126,540]],'#f4c4a4',24)+limb([[172,470],[174,540]],'#f4c4a4',24)+`<path d="M96 390h108l12 118q-66 16-132 0z" fill="#5b2f86" stroke="${K}" stroke-width="6"/><path d="M88 478q62 14 124 0" stroke="#f1c94a" stroke-width="9" fill="none"/>`+`<ellipse cx="122" cy="550" rx="25" ry="13" fill="#7b4a35" stroke="${K}" stroke-width="6"/><ellipse cx="178" cy="550" rx="25" ry="13" fill="#7b4a35" stroke="${K}" stroke-width="6"/>`;
+ else{const p=k==='mali'?'#3f69a8':'#2f4a5c';s+=limb([[124,410],[122,530]],p,40)+limb([[176,410],[178,530]],p,40)+`<path d="M92 556q-2-26 28-26t26 26z" fill="${k==='mali'?'#fff':'#5a3c2e'}" stroke="${K}" stroke-width="6"/><path d="M154 556q0-26 28-26t26 26z" fill="${k==='mali'?'#fff':'#5a3c2e'}" stroke="${K}" stroke-width="6"/>`}
+ let u='';
+ if(k==='mali')u+=`<path d="M70 120q-62 10-74 96q-2 40 18 50q50-34 72-86z" fill="url(#hair)" stroke="${K}" stroke-width="7" transform="rotate(${sin(t*2.4)*4} 70 130)"/>`;
+ if(k==='yai')u+=`<circle cx="70" cy="42" r="38" fill="#43303c" stroke="${K}" stroke-width="7"/><path d="M52 34q16-12 32 4" stroke="#7a6070" stroke-width="5" fill="none"/>`;
+ u+=`<path d="M104 236q46-20 92 0q26 14 24 60l-8 112q-62 20-124 0l-8-112q-2-46 24-60z" fill="${C[0]}" stroke="${K}" stroke-width="7"/><path d="M196 238q22 14 22 60l-8 108q-14 5-30 7q18-80 6-176z" fill="${C[1]}" opacity=".75"/>`;
+ if(k==='sun')u+=`<path d="M100 240q-20 14-20 58l8 110q22 7 44 8l-8-182zM200 240q20 14 20 58l-8 110q-22 7-44 8l8-182z" fill="#2ba274" stroke="${K}" stroke-width="6"/><path d="M84 348l46 4M216 348l-46 4" stroke="#ffd94a" stroke-width="12"/><path d="M124 232l26 34 26-34" fill="#fff" stroke="${K}" stroke-width="6"/><path d="M143 258h14l6 42-13 14-13-14z" fill="#f08a2c" stroke="${K}" stroke-width="5"/>`;
+ if(k==='mali')u+=`<path d="M112 238L206 366" stroke="${K}" stroke-width="15"/><path d="M112 238L206 366" stroke="#e8675f" stroke-width="7"/>`+R(178,350,56,46,'#e8675f',10,6);
+ if(k==='yai')u+=`<path d="M150 240v164" stroke="${K}" stroke-width="4"/>`+[266,304,342,380].map(y=>`<circle cx="150" cy="${y}" r="6" fill="#f1c94a"/>`).join('');
+ const arm=(q,sx)=>limb([[sx,264],q[0],q[1]],C[0],32)+hand(...q[1]);u+=arm(pl,94)+arm(pr,206);
+ if(o.L==='bill'||o.bill)u+=G(150,356,1,R(-46,-58,92,112,'#fff',5,6)+R(-46,-58,92,26,'#f08a2c',5,6)+`<path d="M-32-16h64M-32 2h44" stroke="#b9b1ab" stroke-width="7"/>`+T(0,42,30,'#d8322a','฿'),-5)+hand(108,376)+hand(192,376);
+ // หัว
+ let h='';
+ if(k==='mali')h+=`<ellipse cx="150" cy="112" rx="112" ry="106" fill="url(#hair)" stroke="${K}" stroke-width="7"/>`;
+ if(k==='yai')h+=`<ellipse cx="150" cy="112" rx="110" ry="104" fill="#382732" stroke="${K}" stroke-width="7"/>`;
+ if(k==='sun')h+=`<ellipse cx="150" cy="122" rx="108" ry="94" fill="#2a2530" stroke="${K}" stroke-width="7"/>`;
+ h+=`<ellipse cx="150" cy="140" rx="95" ry="83" fill="url(#skin)" stroke="${K}" stroke-width="6"/>`;
+ if(k==='mali')h+=`<path d="M56 134q0-94 94-98q96 2 96 96q-24-10-40-46q-52 40-126 28q-16 6-24 20z" fill="url(#hair)" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M66 52Q120-8 196 12" fill="none" stroke="${K}" stroke-width="29"/><path d="M66 52Q120-8 196 12" fill="none" stroke="#f0776d" stroke-width="17"/><circle cx="96" cy="28" r="20" fill="#f79a90" stroke="${K}" stroke-width="6"/>`;
+ if(k==='yai')h+=`<path d="M55 138q-2-96 95-102q98 4 95 100q-28-14-60-66q-30 50-104 44q-18 8-26 24z" fill="#43303c" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M92 76q30-30 66-30M190 66q22 14 34 38" stroke="#7a6070" stroke-width="5" fill="none"/><circle cx="66" cy="78" r="12" fill="#f27aa5" stroke="${K}" stroke-width="5"/>`;
+ if(k==='sun')h+=`<path d="M58 124q14-26 44-32l12 20 18-22 20 20 20-20 16 22 12-18q26 8 34 32l8-50q-92-40-184 0z" fill="#2a2530"/><path d="M50 82q2-92 100-94q98 2 100 94z" fill="#ffc928" stroke="${K}" stroke-width="7"/><path d="M182-4q50 22 54 84h-34q-2-50-20-84z" fill="#eda313"/><rect x="30" y="72" width="240" height="24" rx="12" fill="#ffd94a" stroke="${K}" stroke-width="7"/><g transform="translate(150 34) rotate(${t*20})">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M-5-23h10l-5-13z" fill="#fff" transform="rotate(${a})"/>`).join('')}</g><circle cx="150" cy="34" r="17" fill="#fff" stroke="${K}" stroke-width="5"/><circle cx="52" cy="146" r="19" fill="#e9efec" stroke="${K}" stroke-width="6"/><path d="M54 164q8 40 52 44" fill="none" stroke="${K}" stroke-width="7"/><circle cx="108" cy="208" r="8" fill="${K}"/>`;
+ const ex=[112,188],br=K;
+ h+=ex.map((x,i)=>mood==='happy'||bl?`<path d="M${x-15} 146q15 ${bl&&mood!=='happy'?0:-20} 30 0" stroke="${K}" stroke-width="7" fill="none" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="142" rx="13" ry="18" fill="${K}"/><circle cx="${x+4}" cy="135" r="6" fill="#fff"/><circle cx="${x-4}" cy="150" r="3" fill="#fff"/>`).join('');
+ h+=mood==='sad'?`<path d="M94 118l32-10M206 118l-32-10" stroke="${br}" stroke-width="7" stroke-linecap="round"/>`:`<path d="M96 112q15-9 30-2M174 110q15-7 30 2" stroke="${br}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+ h+=`<ellipse cx="88" cy="174" rx="19" ry="11" fill="#f58f86" opacity=".6"/><ellipse cx="212" cy="174" rx="19" ry="11" fill="#f58f86" opacity=".6"/><path d="M150 156q8 8-2 13" stroke="#cf8a66" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+ if(k==='yai')h+=`<circle cx="54" cy="186" r="8" fill="#ffd94a" stroke="${K}" stroke-width="4"/><circle cx="246" cy="186" r="8" fill="#ffd94a" stroke="${K}" stroke-width="4"/>`;
+ h+=talk>.35?`<path d="M130 184q20 ${mood==='sad'?-4:4} 40 0q-2 ${14+talk*18}-20 ${14+talk*18}t-20-${14+talk*18}z" fill="#8e2b33" stroke="${K}" stroke-width="6" stroke-linejoin="round"/>`:mood==='sad'?`<path d="M132 198q18-14 36 0" stroke="${K}" stroke-width="7" fill="none" stroke-linecap="round"/>`:`<path d="M128 184q22 22 44 0" stroke="#7c2630" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+ const z={mali:.91,yai:1.05,sun:1}[k];
+ return `<g transform="translate(${150*(1-z)} ${560*(1-z)}) scale(${z})">`+s+`<g transform="translate(0 ${b})">${u}<g transform="rotate(${sin(t*1.7+seed)*2.2+(o.tilt||0)} 150 210)">${h}</g></g></g>`;
+}
+const NAME={mali:['คุณลูก','#e09a26'],yai:['คุณแม่','#8d5cc4'],sun:['พี่ซัน','#259c6d']};
+const tag=(k,x,y)=>pill(x,y,k==='sun'?122:146,52,NAME[k][1],NAME[k][0],30);
+
+/* ---------- ฉาก ---------- */
+const tree=(x,y,s)=>G(x,y,s,`<ellipse cy="6" rx="80" ry="13" fill="${K}" opacity=".15"/>`+R(-13,-120,26,124,'#8a5638',4)+`<ellipse cy="-190" rx="92" ry="100" fill="url(#tree)" stroke="${K}" stroke-width="6"/><ellipse cx="-34" cy="-234" rx="26" ry="16" fill="#a6ecc6" opacity=".8" transform="rotate(-30 -34 -234)"/>`);
+const cloud=(x,y,s)=>G(x,y,s,'<path d="M0 0q-6-44 40-44q18-40 64-26q44-20 62 24q46 0 40 46z" fill="#fff"/>');
+const sunny=(x,y,t,s=1)=>G(x,y,s,`<g transform="rotate(${t*9})">${Array.from({length:12},(_,i)=>`<path d="M-9-92h18l-9-34z" fill="#ffc928" transform="rotate(${i*30})"/>`).join('')}</g><circle r="74" fill="#ffd94a" stroke="${K}" stroke-width="6"/>`);
+const panel=(x,y,k)=>G(x,y,k,`<path d="M0 0h104l-26 62h-104z" fill="#2a62ad" stroke="${K}" stroke-width="5"/><path d="M4 4h94l-11 25h-94z" fill="#5c97dc"/><path d="M52 0l-26 62M-13 31h104" stroke="#cfe2fa" stroke-width="3"/>`);
+function street(t,n){ // n = จำนวนแผงที่ขึ้นแล้ว
+ let s=DEF+`<rect width="1920" height="1080" fill="url(#sky)"/>`+sunny(300,190,t)+cloud(560+t*8,190,1.3)+cloud(1500-t*6,140,1)+`<path d="M0 700q300-150 640-50t700-40 580 60v500H0z" fill="#b9e5c0"/>`+R(-10,800,1940,300,'#8fd49a',0,0)+`<path d="M0 900h1920v180H0z" fill="#e9d2b4"/><path d="M0 900h1920" stroke="${K}" stroke-width="5" opacity=".35"/>`+tree(170,850,1.25)+tree(1840,840,1.05);
+ s+=R(960,520,640,350,'#fff6e3',0,7)+`<path d="M1500 523h97v344h-97z" fill="#ead9bb"/><path d="M1040 250h480l150 280H890z" fill="#d9634b" stroke="${K}" stroke-width="7" stroke-linejoin="round"/><path d="M1520 250l150 280h-90l-96-280z" fill="#b94a37"/>`;
+ for(let i=0;i<10;i++){const k=pop(n-i);if(k)s+=panel(1090+(i%5)*100-floor(i/5)*38,290+floor(i/5)*86,k*.96)}
+ const win=(x)=>R(x,600,130,120,'#8fd0ee',8)+`<path d="M${x+14} 706l50-94h30l-50 94z" fill="#fff" opacity=".6"/>`;
+ return s+win(1010)+win(1400)+R(1200,610,130,258,'#8a5638',8)+`<circle cx="1306" cy="744" r="9" fill="#ffd94a"/>`;
+}
+const room=t=>DEF+`<rect width="1920" height="1080" fill="url(#room)"/>`+[[200,300,60],[760,180,40],[1800,220,70],[1720,660,48],[840,620,56],[60,760,80]].map(([x,y,r],i)=>`<circle cx="${x+sin(t*.5+i)*18}" cy="${y+cos(t*.4+i)*14}" r="${r}" fill="${i%2?'#fff':'#ffe9a8'}" opacity=".35"/>`).join('');
+const spark=(x,y,s,f,t)=>`<path d="M0-24q4 20 24 24q-20 4-24 24q-4-20-24-24q20-4 24-24z" fill="${f}" transform="translate(${x} ${y}) scale(${s*(.75+.35*sin(t*4+x))}) rotate(${t*30})"/>`;
+const ICON={
+ 1:()=>R(-105,-135,210,270,'#fff',16,7)+R(-105,-135,210,56,'#f08a2c',16,7)+T(0,-94,34,'#fff','ค่าไฟ')+T(0,18,68,'#d8322a','฿')+`<path d="M-66 60h132M-66 92h86" stroke="#c9c0ba" stroke-width="13" stroke-linecap="round"/>`,
+ 2:()=>`<circle r="120" fill="#1b7a43" stroke="${K}" stroke-width="8"/><path d="M-58 4l42 42 78-88" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>`,
+ 3:()=>`<path d="M-170 70L0-110 170 70z" fill="#d9634b" stroke="${K}" stroke-width="8" stroke-linejoin="round"/>`+R(-120,70,240,80,'#fff6e3',0,8)+`<path d="M-60 30h120" stroke="#fff" stroke-width="10"/><path d="M-60 12v36M60 12v36" stroke="#fff" stroke-width="10"/>`,
+ 4:()=>[[-100,120,'#6aa5ea'],[0,200,'#ffd94a'],[100,155,'#f08a2c']].map(([x,h,c])=>R(x-38,130-h,76,h,c,10,7)).join('')+`<path d="M-160 132h320" stroke="${K}" stroke-width="9" stroke-linecap="round"/>`,
+ 6:()=>R(-120,-135,240,270,'#eef3f0',34,8)+R(-84,-104,168,76,'#2c3a44',12,6)+T(0,-50,46,'#ffd94a','TOU')+`<path d="M0 42m-62 0a62 62 0 0 1 124 0z" fill="#ffc928" stroke="${K}" stroke-width="7"/><path d="M0 42m-62 0a62 62 0 0 0 124 0z" fill="#5b6fb5" stroke="${K}" stroke-width="7"/><path d="M0 42l34-40" stroke="${K}" stroke-width="11" stroke-linecap="round"/><circle cy="42" r="11" fill="${K}"/>`,
+ 5:()=>R(-105,-135,210,270,'#fff',16,7)+`<path d="M-62-80h124M-62-42h124M-62-4h80" stroke="#c9c0ba" stroke-width="13" stroke-linecap="round"/><circle cx="54" cy="82" r="50" fill="#1b7a43" stroke="${K}" stroke-width="7"/><path d="M30 84l17 17 32-38" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`};
+const STEP=['','ตอบ 3 ข้อ','อ่านคำตอบ','เทียบมิเตอร์ TOU','ตรวจให้มั่นใจ'],CI=[0,1,2,6,5];
+function cardBg(t){return DEF+`<rect width="1920" height="1080" fill="url(#card)"/><g transform="translate(960 430) rotate(${t*5})">${Array.from({length:10},(_,i)=>`<path d="M-50-1500h100L0 0z" fill="#fff" opacity=".07" transform="rotate(${i*36})"/>`).join('')}</g>`+[[330,260,1.7,'#fff'],[420,660,1.3,'#ffd94a'],[1010,130,1.5,'#ffd94a'],[1560,240,1.9,'#fff'],[1640,600,1.4,'#ffd94a'],[1200,790,1,'#fff']].map(a=>spark(...a,t)).join('')}
+const card=(n,t,u)=>{const a=pop(u/.45),b=pop((u-.15)/.45),c=pop((u-.3)/.4);return G(700,390,a,`<circle r="200" fill="#fff" stroke="${K}" stroke-width="9"/>`+T(0,-78,54,'#259c6d','ขั้นที่')+T(0,120,200,'#f0776d',n,'middle','style="font-weight:700"'))+G(1210,390,b*1.25,ICON[CI[n]](),sin(t*2)*3)+G(960,700,c,pill(0,-62,max(520,STEP[n].length*42+110),124,'#ffd94a',STEP[n],66,K))};
+const chip=(n)=>n?R(60,56,150+STEP[n].length*24,88,'#fff',44,5)+`<circle cx="106" cy="100" r="32" fill="#259c6d"/>`+T(106,114,42,'#fff',n)+T(154,114,36,K,STEP[n],'start'):'';
+const bubble=(x,y,w,h,inner,k,tx=.5)=>G(x+w/2,y+h,k,`<path d="M${-w/2+34} ${-h}h${w-68}q34 0 34 34v${h-68}q0 34-34 34H${w*(tx-.5)+34}l-22 56-30-56H${-w/2+34}q-34 0-34-34v${-h+68}q0-34 34-34z" fill="#fff" stroke="${K}" stroke-width="7" stroke-linejoin="round"/><g transform="translate(0 ${-h})">${inner}</g>`);
+const finger=(x,y,p)=>G(x,y,1-p*.07,`<path d="M96 150L210 470 372 412 236 96z" fill="#2ba274" stroke="${K}" stroke-width="8"/><path d="M84 146l150-58 14 40-150 58z" fill="#fff" stroke="${K}" stroke-width="7"/><path d="M-20 4q-6-26 16-32t32 18l34 62q8-18 30-14 20 4 22 18 16-8 32 4 10 8 12 18 16-2 24 14 26 54 4 92l-88 38q-40-14-62-46l-52-44q-18-18-4-32t36-4l22 14z" fill="url(#skin)" stroke="${K}" stroke-width="8" stroke-linejoin="round"/><path d="M66 60l18 42M100 58l16 38M134 66l12 30" stroke="#d2906b" stroke-width="6" stroke-linecap="round"/>`)+(p>0?`<circle cx="${x-4}" cy="${y-6}" r="${24+p*46}" fill="none" stroke="#ffc928" stroke-width="9" opacity="${1-p}"/>`:'');
+
+/* ---------- มือถือ ---------- */
+const PX=1130,SC=620/390,imgs={};for(const k in SHOTS){const i=new Image();i.src=`shots/${k}.jpg`;i.id='im_'+k;$('sc').append(i);imgs[k]=i}
+let PY=40;
+function phone(k,y,enter,exit=0){const ph=$('ph');ph.style.display='block';PY=mix(1100,40,ez(enter/.5));ph.style.transform=`translate(${PX}px,${PY}px)`;for(const n in imgs)imgs[n].style.display=n===k?'block':'none';imgs[k].style.transform=`translateY(${-y*SC}px)`}
+const at=(k,b,y=0)=>{const q=SHOTS[k].boxes[b];return[PX+20+q[0]*SC,PY+20+(q[1]-y)*SC,q[2]*SC,q[3]*SC]};
+const hi=(q,t,k=1)=>`<rect x="${q[0]-10}" y="${q[1]-8}" width="${q[2]+20}" height="${q[3]+16}" rx="20" fill="none" stroke="#fff" stroke-width="20" opacity="${.65*k}"/><rect x="${q[0]-10}" y="${q[1]-8}" width="${q[2]+20}" height="${q[3]+16}" rx="20" fill="none" stroke="#f08a2c" stroke-width="${10+sin(t*7)*2.5}" opacity="${k}"/>`;
+const tap=(x,y,u,a)=>{const k=ez((u-a+.7)/.6),p=cl((u-a)/.5);return finger(mix(x+260,x,k),mix(y+420,y,k),u>=a&&p<1?p:0)};
+const say=(txt,s=62,c='#8a2f45')=>(w)=>T(0,100,s,c,txt);
+
+/* ---------- ภาพประจำแต่ละประโยค : u = เวลาในประโยค, d = ความยาว ---------- */
+const V={
+ i1:(t,u)=>({bg:street(t,0),fg:G(330,430,.98,who('yai',t,{}))+G(600,400,1.02,who('mali',t,{talk:1,mood:'sad',bill:1,L:'down',R:'down'}))+tag('yai',478,334)+tag('mali',752,374)+['?','!','?'].map((c,i)=>T(700+i*56,340-abs(sin(t*4+i))*22,70,['#f0776d','#ffc928','#6aa5ea'][i],c,'middle',`stroke="${K}" stroke-width="10" paint-order="stroke"`)).join('')}),
+ i2:(t,u)=>({bg:street(t,0),fg:G(330,430,.98,who('yai',t,{talk:1,L:'wave'}))+G(600,400,1.02,who('mali',t,{bill:1,tilt:-4}))+tag('yai',478,334)+tag('mali',752,374)+bubble(130,62,330,190,panel(-30,48,1.35)+T(110,130,96,'#f0776d','?'),pop(u/.4),.75)}),
+ i3:(t,u)=>{const x=mix(1500,860,ez(u/.7));return{bg:street(t,0),fg:G(200,430,.98,who('yai',t,{mood:'happy'}))+G(460,400,1.02,who('mali',t,{mood:'happy'}))+G(x,390,1.05,who('sun',t,{talk:1,R:'wave',L:'hip'}))+tag('sun',x+158,300)+bubble(1130,130,620,230,sunny(-215,118,t,.62)+T(70,92,46,K,'แอป')+T(76,168,64,'#259c6d','โซลาร์คุ้มไหม'),pop((u-1)/.4),.12)}},
+ i4:(t,u)=>({bg:room(t),fg:G(150,330,1.12,who('sun',t,{talk:1,L:'hip',R:'up'}))+[['บ้าน','#d9634b',0],['อาคาร','#6aa5ea',1],['โรงงาน','#8c989b',2]].map(([n,c,i])=>G(770+i*400,500,pop((u-.25-i*.4)/.45),R(-175,-270,350,470,'#fff',36,7)+[`<path d="M-120 0L0-110 120 0z" fill="${c}" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>`+R(-88,0,176,86,'#fff6e3',0,7)+R(-22,24,44,62,'#8a5638',4,6)+panel(-28,-62,.62),R(-84,-160,168,246,'#fff6e3',4,7)+[0,1,2,3,4,5,6,7,8].map(j=>R(-62+j%3*46,-136+floor(j/3)*56,32,34,c,3,4)).join('')+R(-24,40,48,46,'#5a4a50',3,5)+panel(-40,-214,.7),R(-126,-34,252,120,'#eef0ee',0,7)+`<path d="M-126-34v-62l84 62v-62l84 62v-62l84 62z" fill="${c}" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>`+R(76,-190,34,110,'#d9634b',2,6)+R(-90,8,60,78,'#5a6b72',3,6)+R(6,10,96,30,'#8fd0ee',3,5)][i]+T(0,162,58,K,n))).join('')}),
+};
+for(let n=1;n<=4;n++)V['c'+n]=(t,u)=>({bg:cardBg(t),fg:card(n,t,u)});
+const guide=(t,o={})=>G(150,400,1.12,who('sun',t,{talk:1,L:'hip',R:'up',...o}));
+const pair=(t,o={},p={})=>G(80,440,.98,who('yai',t+.4,{...p}))+G(360,400,1.06,who('mali',t,{...o}));
+const scr=(n,k,y,fg,ph=1)=>(t,u,d,first)=>{const key=typeof k==='function'?k(u,d):k,yy=typeof y==='function'?y(u,d):y;phone(key,yy,first?u:9);return{bg:room(t),ph:1,fg:chip(n)+fg(t,u,d,key,yy)}};
+const S_=(k,b)=>SHOTS[k].boxes[b],X=(col='#c0342a')=>`<circle r="62" fill="${col}" stroke="${K}" stroke-width="6"/><path d="M-24-24l48 48M24-24l-48 48" stroke="#fff" stroke-width="15" stroke-linecap="round"/>`;
+const BUILD=[()=>R(-84,-160,168,246,'#fff6e3',4,7)+[0,1,2,3,4,5,6,7,8].map(j=>R(-62+j%3*46,-136+floor(j/3)*56,32,34,'#6aa5ea',3,4)).join('')+R(-24,40,48,46,'#5a4a50',3,5)+panel(-40,-214,.7),()=>R(-126,-34,252,120,'#eef0ee',0,7)+`<path d="M-126-34v-62l84 62v-62l84 62v-62l84 62z" fill="#8c989b" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>`+R(76,-190,34,110,'#d9634b',2,6)+R(-90,8,60,78,'#5a6b72',3,6)+R(6,10,96,30,'#8fd0ee',3,5)];
+const EX=(n,h,sub,day,rows,v,vc,vs)=>(t,u)=>({bg:room(t),fg:chip(3)+guide(t,{R:'down',mood:rows[0][1]<0?'sad':'smile'})+G(1240,412,pop(u/.4),R(-620,-350,1240,728,'#fff',40,8)+pill(-450,-318,250,76,'#ffd94a','ตัวอย่าง '+n,42,K)
+ +G(-440,-110,.95,`<path d="M-120 0L0-110 120 0z" fill="#d9634b" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>`+R(-88,0,176,96,'#fff6e3',0,7)+R(-22,34,44,62,'#8a5638',4,6))+(day?sunny(-300,-190,t,.55):G(-300,-190,1,`<path d="M18-52a54 54 0 1 0 34 70a44 44 0 0 1-34-70z" fill="#ffd94a" stroke="${K}" stroke-width="6" stroke-linejoin="round"/>`))
+ +T(-190,-205,60,K,h,'start')+T(-190,-125,50,'#8a5200',sub,'start')
+ +rows.map(([a,b,c,e,s],i)=>{const k=ez((u-s)/.5),y=10+i*150,w=max(26,abs(b)/2250*400);return k>0?T(-560,y+44,46,K,a,'start')+R(-250,y,w*k,60,b<0?'#e0523f':a==='ติดโซลาร์'?'#ffc928':'#3b82e0',8,5)+T(-250+w*k+24,y+47,48,K,c,'start')+T(-250,y+108,35,'#6b5a60',e,'start'):''}).join('')
+ +(rows.length<2?T(-560,215,42,'#6b5a60','โซลาร์ก็ยังไม่คุ้มตอนนี้ อยู่แบบเดิมไปก่อน','start'):''))+G(1330,764,pop((u-vs)/.4),pill(0,-54,max(560,v.length*46),108,vc,v,64)+T(0,0,1,K,''))});
+const list=(a,x,y,dy,w,u,s0,st,ic)=>a.map((n,i)=>G(x,y+i*dy,pop((u-s0-i*st)/.4),R(-w/2,-58,w,116,'#fff',32,7)+(ic?G(-w/2+68,0,.32,ICON[2]()):'')+T(ic?40:0,18,50,K,n))).join('');
+Object.assign(V,{
+ a1:scr(1,'q1',0,(t,u,d,k)=>{const h=at(k,'home');return guide(t)+hi(h,t,ez((u-.5)/.3))+tap(h[0]+h[2]/2,h[1]+h[3]*.8,u,1.5)+bubble(500,200,480,170,say('แตะที่รูป')(),pop((u-.3)/.4),.2)}),
+ a2:scr(1,(u,d)=>u<2.3?'q2':u<3.2?'q2c':'t'+(1+floor(cl((u-3.2)/1)*3.99)),0,(t,u,d,k)=>{const c=at(k,'c5'),q=at(k,'bill'),e=u<3;return pair(t,{bill:1})+hi(e?at(k,'chips'):q,t,ez((u-.4)/.3))+(e?tap(c[0]+c[2]*.6,c[1]+c[3]*.7,u,2.3):tap(q[0]+q[2]*.7,q[1]+q[3]*.75,u,3.2))+bubble(400,190,560,180,say(e?(k==='q2'?'เดือนละเท่าไร':'฿ 5,000'):{q2c:'฿ …',t1:'฿ 6',t2:'฿ 60',t3:'฿ 600',t4:'฿ 6,000'}[k],e&&k==='q2'?66:84)(),pop((u-.4)/.4),.35)}),
+ a3:scr(1,u=>u<1.4?'t4':'q2p',u=>ez((u-.1)/.6)*210,(t,u,d,k,y)=>{const q=at(k,'prov',y),n=at(k,'next',y),e=u<d*.68;return guide(t)+hi(e?q:n,t,ez((u-.5)/.3))+(e?tap(q[0]+q[2]*.6,q[1]+q[3]*.75,u,1.3):tap(n[0]+n[2]*.55,n[1]+n[3]*.7,u,d*.68+.45))+bubble(480,170,560,210,sunny(-190,106,t,.58)+T(60,92,52,K,'แดดเมืองไทย')+T(60,162,52,'#259c6d','77 จังหวัด'),pop((u-.4)/.4),.2)}),
+ a4:scr(1,'q3',45,(t,u,d,k,y)=>{const q=at(k,'o',y);return guide(t,{R:'down'})+hi(u<1.2?at(k,'all',y):q,t,ez((u-.3)/.3))+tap(q[0]+q[2]*.6,q[1]+q[3]*.7,u,2)+bubble(500,150,540,230,sunny(-165,112,t,.6)+T(70,96,54,K,'กลางวัน')+T(70,172,60,'#f08a2c','เปิดแอร์'),pop((u-.9)/.4),.2)}),
+ a5:scr(1,'q3',45,(t,u)=>pair(t,{talk:1,mood:'happy',R:'wave'},{mood:'happy'})+bubble(400,150,600,220,G(-205,116,.95,`<path d="M-34-10v-28a34 34 0 0 1 68 0v28" fill="none" stroke="${K}" stroke-width="26"/><path d="M-34-10v-28a34 34 0 0 1 68 0v28" fill="none" stroke="#c9d2ce" stroke-width="12"/>`+R(-56,-14,112,86,'#ffc928',14,7)+`<circle cy="22" r="11" fill="${K}"/><path d="M0 24v22" stroke="${K}" stroke-width="9"/>`)+T(74,96,50,K,'อยู่ในเครื่อง')+T(74,168,58,'#259c6d','ของเราเท่านั้น'),pop((u-.3)/.4),.35)),
+ b1:scr(2,'ans',175,(t,u,d,k,y)=>pair(t,{mood:'happy',L:'up',R:'up'},{mood:'happy'})+hi(at(k,'v',y),t,ez((u-.3)/.3))+bubble(440,170,440,190,G(-120,96,.5,ICON[2]())+T(66,120,88,'#1b7a43','คุ้ม!'),pop((u-.5)/.4),.35)),
+ b2:scr(2,'ans',175,(t,u)=>guide(t,{R:'down'})+[[`<path d="M0-62l68 118H-68z" fill="#a86200" stroke="${K}" stroke-width="6" stroke-linejoin="round"/><path d="M0-18v34M0 30v10" stroke="#fff" stroke-width="13" stroke-linecap="round"/>`,'น่าจะคุ้ม','แต่ต้องต่อราคา','#8a5200',.2],[X(),'ยังไม่คุ้มตอนนี้','รอ หรือปรับการใช้ไฟ','#b42318',2.3]].map(([ic,a,b,c,s],i)=>G(790,300+i*250,pop((u-s)/.4),R(-310,-105,620,210,'#fff',34,7)+G(-215,0,1,ic)+T(82,-6,49,c,a)+T(82,58,36,K,b))).join('')),
+ b3:scr(2,'ans',u=>175+ez((u-.1)/.7)*(S_('ans','k')[1]-265),(t,u,d,k,y)=>{const q=at(k,'k',y),i=min(3,[1.95,2.95,3.85,99].findIndex(z=>u<z)),w=q[2]/2-8,c=[q[0]+(i%2)*(w+16),q[1]+floor(i/2)*(q[3]/2),w,q[3]/2-8];return guide(t)+hi(c,t,ez((u-.8)/.3))+bubble(490,190,540,180,say(['ค่าติดตั้ง','เงินที่ประหยัด','ระยะคืนทุน','เงินที่เหลือ'][i],64)(),pop((u-.8)/.4),.2)}),
+ b4:scr(2,'ans',()=>S_('ans','k')[1]-90,(t,u,d,k,y)=>{const q=at(k,'k',y);return pair(t,{talk:1,L:'chin'},{})+hi([q[0],q[1],q[2],q[3]/2-8],t)+bubble(500,170,440,180,say('มีสองค่า?',70)(),pop((u-.1)/.4),.35)}),
+ b8:scr(2,'ans',()=>S_('ans','k')[1]-90,(t,u,d,k,y)=>{const q=at(k,'k',y);return guide(t,{R:'down'})+hi([q[0],q[1]+q[3]/2,q[2]/2-8,q[3]/2-8],t)+[['กรณีปกติ','คืนทุน 7 ปี','#ffd94a',1.3],['กรณีระวัง','ของแพง แดดน้อย 12 ปี','#a9c8f5',2.2]].map(([a,b,c,z],i)=>G(790,290+i*225,pop((u-z)/.4),R(-300,-95,600,190,c,34,7)+T(0,-8,62,K,a)+T(0,58,42,K,b))).join('')}),
+ b5:scr(2,'ans',u=>S_('ans','k')[1]-90+ez(u/.6)*(S_('ans','strip')[1]-S_('ans','k')[1]-90),(t,u,d,k,y)=>pair(t,{mood:'happy'},{})+hi(at(k,'strip',y),t,ez((u-.6)/.3))+bubble(420,170,540,190,R(-215,58,80,80,'#1b7a43',10,6)+T(52,82,46,K,'เขียวทึบ')+T(52,152,62,'#1b7a43','ช่วงกำไร'),pop((u-1)/.4),.35)),
+ b6:scr(2,(u,d)=>u<2.4?'ans':'ansr',(u,d)=>{const a=S_('ans','strip')[1]-180,b=S_('ans','rq')[1]-150;return u<d-1.9?mix(a,b,ez(u/.6)):mix(b,170,ez((u-d+1.9)/.7))},(t,u,d,k,y)=>{const q=at(k,'roof',y),z=u>=d-1.9;return guide(t,{L:'chin',R:'down'})+(z?hi(at(k,'v',y),t,ez((u-d+1.2)/.3)):hi(q,t,ez((u-.7)/.3))+tap(q[0]+q[2]*.7,q[1]+q[3]*.8,u,2.1))+bubble(480,140,570,230,G(-165,112,.62,ICON[3]())+T(100,98,46,K,z?'คิดขนาดใหม่':'พื้นที่จริง')+T(100,174,60,'#259c6d',z?'3 กิโลวัตต์':'20 ตร.ม.'),pop((u-.6)/.4),.2)}),
+ b7:scr(2,'ans',0,(t,u,d,k)=>{const q=at(k,'mine'),m=at(k,'m2');return guide(t)+hi(q,t,ez((u-.2)/.3))+tap(m[0]+m[2]*.6,m[1]+m[3]*.7,u,1.6)+bubble(500,180,500,180,say('แก้ได้ทุกข้อ',66)(),pop((u-.4)/.4),.2)}),
+ d4:scr(2,(u,d)=>u<d*.5?'bq':'bans',(u,d)=>u<d*.5?0:175,(t,u,d,k,y)=>guide(t,{R:'down'})+(k==='bq'?hi(at(k,'c'),t,ez((u-.2)/.3)):hi(at(k,'v',y),t))+[0,1].map(i=>G(640+i*330,430,pop((u-.15-i*.3)/.4),R(-150,-240,300,410,'#fff',34,7)+G(0,-6,.86,BUILD[i]())+T(0,140,54,K,['อาคาร','โรงงาน'][i]))).join('')),
+ b9:scr(2,'ans',175,(t,u)=>pair(t,{talk:1,L:'chin'},{L:'chin'})+bubble(380,150,600,230,G(-190,116,.62,ICON[6]())+T(85,96,48,K,'มิเตอร์ TOU')+T(85,172,64,'#f0776d','ดีกว่าไหม?'),pop((u-.1)/.4),.4)),
+ m1:(t,u)=>({bg:room(t),fg:chip(3)+guide(t,{R:'down'})+G(1230,404,pop(u/.45),R(-630,-340,1260,700,'#fff',40,8)+T(0,-258,58,K,'TOU = ค่าไฟตามเวลา')
+  +[['จันทร์–ศุกร์',-196,[[0,9,'g',1.6],[9,22,'r',.7],[22,24,'g',1.6]]],['เสาร์ อาทิตย์ วันหยุด',44,[[0,24,'g',1.6]]]].map(([n,y,b])=>T(-560,y+38,42,K,n,'start')+b.map(([a,z,c,s])=>{const k=ez((u-s)/.6),x=-560+a*46.6,w=(z-a)*46.6;return R(x,y+58,w,104,'#ece6dc',0,5)+(k>0?R(x,y+58,w*k,104,c==='r'?'#f08a2c':'#3aa873',0,5):'')+(k>.95&&z-a>5?T(x+w/2,y+128,z-a===9?40:50,'#fff',c==='r'?'แพง 5.80 บาท':z-a===9?'ถูก 2.64 บาท':'ถูก 2.64 บาท ทั้งวัน','middle',`stroke="${K}" stroke-width="9" paint-order="stroke"`):'')}).join('')).join('')
+  +[[0,'เที่ยงคืน'],[9,'9 โมง'],[22,'4 ทุ่ม']].map(([h,n])=>T(-560+h*46.6,6,34,K,n,h?'middle':'start')).join('')
+  +T(0,320,34,'#6b5a60','บาทต่อหน่วย สำหรับบ้าน ก่อนค่า Ft และ VAT · ปลายปี 2569'))}),
+ m2:EX(1,'บ้านค่าไฟ 6,000 บาท','ใช้ไฟกลางคืนมาก',0,[['มิเตอร์ TOU',900,'ลดราว 900 บาท','จ่ายราว 4,010 บาท คืนทุนราว 5 เดือน',2.6],['ติดโซลาร์',1390,'ลดราว 1,390 บาท','จ่าย 175,000 บาท คืนทุนราว 14 ปี',3.3]],'เริ่มจาก TOU ก่อน','#1b7a43',4.4),
+ m3:EX(2,'บ้านค่าไฟ 6,000 บาท','เปิดแอร์กลางวันเกือบทุกวัน',1,[['มิเตอร์ TOU',312,'ลดราว 300 บาท','จ่ายราว 4,010 บาท คืนทุนราว 13 เดือน',1.3],['ติดโซลาร์',2250,'ลดราว 2,200 บาท','จ่าย 175,000 บาท คืนทุนราว 7 ปี',2.7]],'โซลาร์เป็นหลัก','#1b7a43',4),
+ m4:EX(3,'บ้านค่าไฟ 1,500 บาท','เปิดแอร์กลางวันเกือบทุกวัน',1,[['มิเตอร์ TOU',-143,'แพงขึ้นราว 140 บาท','ใช้ไฟช่วงแพงมาก จึงไม่ควรเปลี่ยน',2.1]],'อย่าเพิ่งเปลี่ยน','#b42318',2.9),
+ d7:scr(3,'ans',(u,d)=>S_('ans','touH')[1]-110+ez((u-.7)/.8)*(S_('ans','best')[1]-S_('ans','touH')[1]-250),(t,u,d,k,y)=>guide(t,{R:'down'})+hi(u<1.5?at(k,'touH',y):at(k,'best',y),t,ez((u-.1)/.3))+list(['อยู่แบบเดิม','มิเตอร์ TOU','ติดโซลาร์','ทำทั้งคู่'],800,232,146,460,u,.25,.3)),
+ d8:scr(3,'tou',()=>S_('tou','h')[1]-90,(t,u,d,k,y)=>guide(t,{R:'down'})+hi(at(k,u<d*.52?'l1':'l2',y),t,ez((u-.2)/.3))+list(['จดมิเตอร์ 1 สัปดาห์','ถามค่าเปลี่ยน'],775,330,190,650,u,.5,d*.42,1)),
+ e2:scr(4,(u,d)=>u<d*.5?'qa':'qb',(u,d)=>S_('qa','h')[1]-30+ez((u-d*.45)/.5)*130,(t,u,d,k,y)=>{const a=at(k,'k',y),p=at(k,'p',y),z=u>d*.55;return pair(t,{mood:z?'sad':'smile'},{mood:z?'sad':'smile'})+hi(z?at('qb','f',y):[a[0],a[1],p[0]+p[2]-a[0],a[3]],t,ez((u-.3)/.3))+bubble(400,150,580,220,z?G(-205,108,.9,X())+T(74,96,50,K,'อ้างผลิตไฟ')+T(74,170,62,'#b42318','สูงเกินจริง'):T(0,94,52,K,'ใบเสนอราคา')+T(0,168,58,'#259c6d','149,000 บาท'),pop((u-.4)/.4),.35)}),
+ f2:scr(4,'todo',(u,d)=>S_('todo','h')[1]-20+ez((u-1.6)/2)*130,(t,u)=>guide(t,{R:'down'})+list(['หลังคา','ใบอนุญาต','ความปลอดภัย'],800,260,155,510,u,1.5,.6,1)),
+ d3:scr(4,'todo',()=>S_('todo','h')[1]-20,(t,u,d,k,y)=>guide(t,{L:'wave',R:'hip'})+hi(at(k,'a',y),t,ez((u-.2)/.3))+bubble(490,150,560,220,G(-190,112,.86,`<path d="M0-78l84 146H-84z" fill="#ffc928" stroke="${K}" stroke-width="8" stroke-linejoin="round"/><path d="M0-24v42M0 38v10" stroke="${K}" stroke-width="15" stroke-linecap="round"/>`)+T(76,96,50,K,'อาคารเก่า 30 ปี')+T(76,168,52,'#b42318','ตรวจก่อน!'),pop((u-.4)/.4),.2)),
+ f1:scr(4,u=>u<1.2?'ans':'shared',()=>S_('ans','quote')[1]-160,(t,u,d,k,y)=>{const q=at(k,'share',y);return pair(t,{mood:'happy'},{mood:'happy'})+hi(q,t,ez((u-.1)/.3))+tap(q[0]+q[2]*.6,q[1]+q[3]*.75,u,1.1)+bubble(410,160,560,200,say('ส่งได้เลย!',76,'#259c6d')(),pop((u-1.4)/.4),.35)}),
+ d6:scr(4,'ans',(u,d)=>S_('ans','p0')[1]-90+ez((u-d*.72)/.5)*220,(t,u,d,k,y)=>{const i=[d*.45,d*.72,99].findIndex(z=>u<z);return guide(t,{R:'down'})+(u>.6?hi(at(k,['p0','pg','pm'][i],y),t):'')+list(['ใส่บิล 12 เดือน','กราฟเงินและไฟ','เสนอผู้บริหาร'],790,260,155,560,u,.5,d*.27)}),
+ d1:scr(4,'use',(u,d)=>S_('use','m')[1]-210+ez((u-.6)/1)*120,(t,u,d,k,y)=>pair(t,{L:'chin'},{})+hi(at(k,'m',y),t,ez((u-.8)/.3))+bubble(440,180,500,190,T(0,82,50,K,'บิลย้อนหลัง')+T(0,154,66,'#259c6d','12 เดือน'),pop((u-.3)/.4),.35)),
+ f3:scr(4,'src',(u,d)=>S_('src','h')[1]-20+ez((u-.8)/(d-1.4))*330,(t,u)=>guide(t,{R:'down'})+list(['แสงแดด: NASA','ค่าไฟ: กฟน. กฟภ.','ราคาติดตั้ง: ตลาด'],790,260,155,580,u,.5,.6)),
+ g1:(t,u,d)=>({bg:street(t,u*4.2),fg:G(260,430,.98,who('yai',t,{mood:'happy',L:'up',R:'up'}))+G(560,400,1.02,who('mali',t,{talk:1,mood:'happy',L:'up',R:'wave'}))+tag('yai',408,334)+tag('mali',712,374)+Array.from({length:26},(_,i)=>{const x=(i*233)%1900,y=((i*157+t*230)%1000)-40;return `<rect x="${x}" y="${y}" width="20" height="12" fill="${['#f0776d','#ffd94a','#6aa5ea','#fff'][i%4]}" transform="rotate(${t*140+i*40} ${x} ${y})"/>`}).join('')}),
+ g2:(t,u)=>({bg:street(t,99),fg:G(200,430,.98,who('yai',t,{}))+G(450,400,1.02,who('mali',t,{}))+G(690,390,1.05,who('sun',t,{talk:1,L:'hip',R:'up'}))+tag('sun',850,300)+bubble(1040,60,700,170,T(0,74,46,K,'ก่อนลงทุนจริง')+T(0,138,54,'#b42318','ให้วิศวกรสำรวจหน้างาน'),pop((u-.6)/.4),.1)}),
+ h1:(t,u,d)=>({bg:cardBg(t),fg:T(960,150,90,'#fff','จำง่าย ๆ 4 ขั้น','middle',`stroke="${K}" stroke-width="14" paint-order="stroke"`)+[1,2,3,4].map(n=>G(960+(n-2.5)*440,500,1.12*pop((u-.3-(n-1)*(d-1.5)/4)/.4),R(-162,-250,324,500,'#fff',36,8)+`<circle cx="-110" cy="-198" r="42" fill="#f0776d" stroke="${K}" stroke-width="6"/>`+T(-110,-181,50,'#fff',n)+G(0,-30,.82,ICON[CI[n]]())+T(0,190,n===3?36:42,K,STEP[n]))).join('')}),
+ z1:(t,u)=>({bg:cardBg(t),fg:G(960,470,pop(u/.45),R(-640,-300,1280,600,'#fff',56,9)+sunny(0,-190,t,.72)+T(0,-22,92,'#259c6d','โซลาร์คุ้มไหม')+T(0,72,48,K,'พัฒนาโดย')+T(0,156,70,'#8a2f45','นายศุภเดช นิยมทอง')+T(0,232,40,K,'ลิขสิทธิ์ © 2569 แต่ผู้เดียว · สงวนลิขสิทธิ์ตามกฎหมาย'))+T(960,880,38,'#fff','ห้ามทำซ้ำ ดัดแปลง หรือเผยแพร่โดยไม่ได้รับอนุญาต')}),
+ h2:(t,u)=>({bg:street(t,99),fg:G(120,430,.98,who('mali',t,{mood:'happy',L:'wave'}))+G(390,420,1,who('yai',t,{talk:1,mood:'happy',R:'wave'}))+G(650,400,1.04,who('sun',t,{mood:'happy',R:'up'}))+G(1330,330,pop(u/.45),R(-400,-190,800,330,'#fff',50,9)+sunny(-258,-25,t,.95)+T(105,-52,46,K,'เปิดแอปแล้วลองเลย')+T(105,50,78,'#259c6d','โซลาร์คุ้มไหม'))}),
+});
+let lastTh='';
+function seek(t){
+ let i=TL.findIndex(x=>t<x.e);if(i<0)i=TL.length-1;const L=TL[i],u=max(0,t-L.s),d=L.e-L.s;
+ const isPh=k=>/^[abdef]\d/.test(k),first=!i||!isPh(TL[i-1].id);
+ $('ph').style.display='none';const r=V[L.id](t,u,d,first);$('bg').innerHTML=r.bg;$('fg').innerHTML=r.fg;
+ const sh=L.th.replace(/\*(.+?)\*/g,'<b>$1</b>');if(sh!==lastTh){$('th').innerHTML=lastTh=sh;$('en').textContent=L.en}
+ const a=ez(u/.2);$('th').style.opacity=$('en').style.opacity=a;$('th').style.transform=`translateY(${(1-a)*14}px)`;
+ // เปลี่ยนฉากใหญ่ด้วยวงกลมเขียว
+ let w='';const big=j=>j>0&&j<TL.length&&(TL[j].id[0]==='c'||TL[j].id==='g1'||TL[j].id==='h1'||TL[j].id==='h2'||TL[j].id==='z1'||TL[j].id==='i4');
+ const big2=j=>big(j)||(j>0&&j<TL.length&&TL[j-1].id[0]==='c');
+ if(big2(i+1)){const k=ez((t-(L.e-.24))/.24);if(k>0)w=`<circle cx="960" cy="540" r="${k*1120}" fill="#259c6d"/>`}
+ if(big2(i)&&u<.26){const k=ez(u/.26);w=`<path fill-rule="evenodd" fill="#259c6d" d="M-10-10h1940v1100H-10zM960 ${540-k*1120}a${k*1120} ${k*1120} 0 1 0 .1 0z"/>`}
+ if(i===TL.length-1){const k=cl((t-(L.e-.6))/.6);if(k>0)w=`<rect width="1920" height="1080" fill="#fff" opacity="${k}"/>`}
+ $('top').innerHTML=w;for(const k of['fade','ft'])$(k).style.display=L.id==='z1'?'none':'block';
+}
+window.ready=(async()=>{await document.fonts.load('600 50px Mitr','กA');await document.fonts.load('700 50px Mitr','กA');await document.fonts.load('500 50px Mitr','กA');await document.fonts.load('800 30px Mulish','A');await Promise.all(Object.values(imgs).map(i=>i.decode()));seek(0);return document.fonts.check('600 50px Mitr','ก')})();
+</script></body></html>

@@ -1,0 +1,9 @@
+video-src/shots/
+video-src/shots.js
+video-src/audio/*.wav
+video-src/*.wav
+video-src/*.mp4
+video-src/f_*.jpg
+video-src/l.txt
+__pycache__/
+/t*.png
