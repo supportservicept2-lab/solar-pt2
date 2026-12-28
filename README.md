@@ -8,6 +8,7 @@
 | `solar-data.js` | หน่วยไฟต่อ kWp ราย 77 จังหวัด (NASA POWER + pvlib) |
 | `app.js` / `index.html` | หน้าจอ: ถาม 3 ข้อ (สถานที่ ค่าไฟ ช่วงใช้ไฟ) แล้วแสดงคำตอบ เรื่องละเอียดอยู่ในหัวข้อที่แตะเปิด |
 | `video/` | วิดีโอสอนใช้ที่แสดงในแอป |
+| `pr/facebook-infographic.png` | อินโฟกราฟิกสำหรับเฟซบุ๊ก (สร้างด้วย `video-src/infographic.js` หลังรัน `capture.js`) |
 | `video-src/` | ต้นฉบับสำหรับสร้างวิดีโอใหม่ |
 | `test/engine.test.js` | ทดสอบสูตร: `node --test test/engine.test.js` |
 
